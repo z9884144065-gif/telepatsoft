@@ -58,6 +58,10 @@ export default function Dashboard() {
           <div className="bg-indigo-50 border border-indigo-100 rounded-xl p-6">
             <h2 className="text-lg font-bold text-indigo-900 mb-2">Твой прогресс</h2>
             <p className="text-indigo-700">Пока здесь пусто, но совсем скоро тут появится твой первый курс по HTML/CSS/JS и оценки!</p>
+
+            <Link href="/courses" className="inline-block mt-4 bg-indigo-600 text-white px-6 py-2 rounded-lg font-bold hover:bg-indigo-700 transition">
+  Перейти к курсам
+</Link>
           </div>
         </div>
       </main>
