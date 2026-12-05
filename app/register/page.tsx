@@ -29,7 +29,7 @@ export default function Register() {
       setLoading(false);
     } else {
       setMessage("Успех! Аккаунт создан. Перенаправляем...");
-      setTimeout(() => router.push("/login"), 2000);
+      setTimeout(() => router.push("/dashboard"), 2000);
     }
   };
 
