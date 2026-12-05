@@ -27,7 +27,7 @@ export default function Login() {
       setLoading(false);
     } else {
       setMessage('Успех! Входим...');
-      setTimeout(() => router.push('/'), 1500);
+      setTimeout(() => router.push("/dashboard"), 1500);
     }
   };
 
