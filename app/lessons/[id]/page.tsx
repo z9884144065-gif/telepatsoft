@@ -4,12 +4,19 @@ import Link from "next/link";
 import { supabase } from "../../lib/supabase";
 import Editor from "@monaco-editor/react";
 
-// Здесь мы храним базу наших уроков (в будущем перенесем в базу данных)
+// База наших уроков
 const lessonsData: Record<string, any> = {
   "1": {
     title: "Твой первый заголовок",
-    description: "Создайте заголовок первого уровня (тег <h1>) с текстом «Привет, мир!».",
-    initialCode: "<h1>Привет, мир!</h1>",
+    description: `В этом уроке мы научимся создавать заголовки. 
+В HTML заголовок первого уровня создается с помощью тега <h1>. 
+Он состоит из открывающего тега <h1>, самого текста и закрывающего тега </h1>.
+
+Ваша задача: напишите код, чтобы на странице появился заголовок с текстом «Привет, мир!».
+
+Пример:
+Если вы напишете <h1>Мой первый сайт</h1>, то на экране появится большой жирный текст «Мой первый сайт».`,
+    initialCode: "<!-- Напишите ваш код ниже -->\n",
     points: 0.5,
     check: (code: string) => code.includes("<h1>") && code.includes("Привет, мир!")
   },
@@ -30,7 +37,7 @@ const lessonsData: Record<string, any> = {
 };
 
 export default function Lesson({ params }: { params: { id: string } }) {
-  const lesson = lessonsData[params.id] || lessonsData["1"]; // Берем урок по ID
+  const lesson = lessonsData[params.id] || lessonsData["1"];
   const [code, setCode] = useState(lesson.initialCode);
   const [result, setResult] = useState("");
   const [isSaving, setIsSaving] = useState(false);
@@ -83,11 +90,16 @@ export default function Lesson({ params }: { params: { id: string } }) {
       </nav>
 
       <div className="flex-1 max-w-7xl mx-auto w-full p-4 grid md:grid-cols-2 gap-4">
+        
+        {/* Левая колонка */}
         <div className="flex flex-col gap-4">
           <div className="bg-white p-6 rounded-xl border border-slate-200 shadow-sm shrink-0">
-            <h2 className="text-xl font-bold mb-2">Урок {params.id}: {lesson.title}</h2>
-            <p className="text-slate-600">{lesson.description}</p>
-            <div className="mt-3 text-sm font-bold text-indigo-600">Награда: {lesson.points} IQ</div>
+            <h2 className="text-xl font-bold mb-3 text-slate-900">Урок {params.id}: {lesson.title}</h2>
+            {/* whitespace-pre-line позволяет переносить строки из описания */}
+            <p className="text-slate-600 whitespace-pre-line leading-relaxed">{lesson.description}</p>
+            <div className="mt-4 inline-block bg-indigo-50 text-indigo-700 font-bold px-3 py-1 rounded-lg text-sm border border-indigo-100">
+              Награда: +{lesson.points} IQ
+            </div>
           </div>
           
           <div className="bg-slate-900 rounded-xl overflow-hidden flex-1 flex flex-col shadow-lg border border-slate-700 min-h-[300px]">
@@ -123,6 +135,7 @@ export default function Lesson({ params }: { params: { id: string } }) {
           </div>
         </div>
 
+        {/* Правая колонка (Preview) */}
         <div className="bg-white p-4 rounded-xl border border-slate-200 flex flex-col shadow-sm min-h-[400px]">
           <div className="text-xs font-bold text-slate-400 uppercase tracking-wider mb-2 shrink-0">Результат (Preview)</div>
           <iframe
@@ -131,6 +144,7 @@ export default function Lesson({ params }: { params: { id: string } }) {
             srcDoc={`<style>body { font-family: system-ui, sans-serif; padding: 20px; }</style>${code}`}
           />
         </div>
+        
       </div>
     </div>
   );
