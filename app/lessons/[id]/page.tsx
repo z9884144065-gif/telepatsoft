@@ -2,24 +2,20 @@
 import { useState } from "react";
 import Link from "next/link";
 
-export default function Lesson() {
-  // Стартовый код в редакторе
+export default function Lesson({ params }: { params: { id: string } }) {
   const [code, setCode] = useState("<h1>Привет, мир!</h1>");
-  // Сообщение о проверке
   const [result, setResult] = useState("");
 
-  // Простая проверка кода
   const handleCheck = () => {
     if (code.includes("<h1>") && code.includes("Привет, мир!")) {
       setResult("Успех! Вы создали правильный заголовок! ⭐⭐⭐ (+100 IQ)");
     } else {
-      setResult("Ошибка: Убедитесь, что используете тег <h1> и текст 'Привет, мир!'.");
+      setResult("Ошибка: Убедитесь, что используете тег <h1> и текст Привет, мир!.");
     }
   };
 
   return (
     <div className="min-h-screen bg-slate-50 flex flex-col">
-      {/* Шапка */}
       <nav className="bg-white border-b border-slate-200 p-4">
         <div className="max-w-7xl mx-auto flex justify-between items-center">
           <Link href="/" className="text-xl font-extrabold tracking-tight">
@@ -31,13 +27,11 @@ export default function Lesson() {
         </div>
       </nav>
 
-      {/* Рабочая область */}
       <div className="flex-1 max-w-7xl mx-auto w-full p-4 grid md:grid-cols-2 gap-4">
-        {/* Левая часть: Задание и Код */}
         <div className="flex flex-col gap-4">
           <div className="bg-white p-6 rounded-xl border border-slate-200 shadow-sm">
-            <h2 className="text-xl font-bold mb-2">Задание</h2>
-            <p className="text-slate-600">Создайте заголовок первого уровня (тег <code>&lt;h1&gt;</code>) с текстом "Привет, мир!".</p>
+            <h2 className="text-xl font-bold mb-2">Задание (Урок {params.id})</h2>
+            <p className="text-slate-600">Создайте заголовок первого уровня (тег <code>&lt;h1&gt;</code>) с текстом &quot;Привет, мир!&quot;.</p>
           </div>
           
           <div className="bg-slate-900 rounded-xl overflow-hidden flex-1 flex flex-col shadow-lg">
@@ -63,7 +57,6 @@ export default function Lesson() {
           )}
         </div>
 
-        {/* Правая часть: Живой результат */}
         <div className="bg-white p-4 rounded-xl border border-slate-200 flex flex-col shadow-sm">
           <div className="text-xs font-bold text-slate-400 uppercase tracking-wider mb-2">Результат (Preview)</div>
           <iframe
