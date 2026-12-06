@@ -22,15 +22,34 @@ const lessonsData: Record<string, any> = {
   },
   "2": {
     title: "Заголовок и параграф",
-    description: "Создайте заголовок <h2> с текстом «Новости» и параграф <p> с текстом «Сегодня отличный день».",
-    initialCode: "<!-- Напиши код ниже -->\n",
+    description: `В прошлом уроке мы сделали главный заголовок. Но на сайтах часто нужны подзаголовки и обычный текст.
+
+Для подзаголовка второго уровня используется тег <h2>.
+Для обычного текста (параграфа) используется тег <p>.
+
+Ваша задача:
+1. Создайте заголовок <h2> с текстом «Новости».
+2. Под ним создайте параграф <p> с текстом «Сегодня отличный день».
+
+Пример:
+<h2>Мои увлечения</h2>
+<p>Я люблю программировать и играть в игры.</p>`,
+    initialCode: "<!-- Напишите ваш код ниже -->\n",
     points: 1.0,
     check: (code: string) => code.includes("<h2>Новости</h2>") && code.includes("<p>Сегодня отличный день</p>")
   },
   "3": {
     title: "Добавляем кнопку",
-    description: "Создайте кнопку <button> с текстом «Нажми меня» и задайте ей красный цвет через атрибут style (например: <button style=\"color: red;\">).",
-    initialCode: "<!-- Напиши код ниже -->\n",
+    description: `Кнопки — это основа интерактивности. В HTML кнопка создается тегом <button>.
+А еще мы можем менять внешний вид элементов с помощью атрибута style прямо внутри тега.
+
+Ваша задача:
+1. Создайте кнопку <button> с текстом «Нажми меня».
+2. Внутри тега button добавьте атрибут style="color: red;" (чтобы текст кнопки стал красным).
+
+Пример:
+<button style="color: blue;">Нажми сюда</button>`,
+    initialCode: "<!-- Напишите ваш код ниже -->\n",
     points: 1.5,
     check: (code: string) => code.includes("<button") && code.includes("Нажми меня") && code.includes("color: red")
   }
@@ -51,7 +70,10 @@ export default function Lesson({ params }: { params: { id: string } }) {
   const handleCheck = async () => {
     setIsSaving(true);
     
-    if (lesson.check(code)) {
+    // Очищаем код от лишних пробелов по краям для более точной проверки
+    const cleanCode = code.trim();
+
+    if (lesson.check(cleanCode)) {
       const { data: { user } } = await supabase.auth.getUser();
       
       if (user) {
@@ -71,7 +93,7 @@ export default function Lesson({ params }: { params: { id: string } }) {
         setResult(`Успех! ⭐⭐⭐ (+${lesson.points} IQ). Войдите, чтобы сохранить прогресс.`);
       }
     } else {
-      setResult("Ошибка: Условия задания не выполнены. Проверьте код.");
+      setResult("Ошибка: Условия задания не выполнены. Проверьте код и попробуйте снова.");
     }
     setIsSaving(false);
   };
@@ -96,7 +118,7 @@ export default function Lesson({ params }: { params: { id: string } }) {
           <div className="bg-white p-6 rounded-xl border border-slate-200 shadow-sm shrink-0">
             <h2 className="text-xl font-bold mb-3 text-slate-900">Урок {params.id}: {lesson.title}</h2>
             {/* whitespace-pre-line позволяет переносить строки из описания */}
-            <p className="text-slate-600 whitespace-pre-line leading-relaxed">{lesson.description}</p>
+            <p className="text-slate-600 whitespace-pre-line leading-relaxed text-sm">{lesson.description}</p>
             <div className="mt-4 inline-block bg-indigo-50 text-indigo-700 font-bold px-3 py-1 rounded-lg text-sm border border-indigo-100">
               Награда: +{lesson.points} IQ
             </div>
