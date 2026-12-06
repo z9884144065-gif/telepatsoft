@@ -11,12 +11,10 @@ export default function Dashboard() {
   const router = useRouter();
 
   useEffect(() => {
-    // Проверяем, вошел ли пользователь
     const checkUser = async () => {
       const { data: { session } } = await supabase.auth.getSession();
-      
       if (!session) {
-        router.push("/login"); // Если не вошел — кидаем на вход
+        router.push("/login");
       } else {
         setUser(session.user);
         setLoading(false);
@@ -36,7 +34,6 @@ export default function Dashboard() {
 
   return (
     <div className="min-h-screen bg-slate-50">
-      {/* Шапка профиля */}
       <nav className="bg-white border-b border-slate-200 p-4">
         <div className="max-w-6xl mx-auto flex justify-between items-center">
           <Link href="/" className="text-xl font-extrabold tracking-tight">
@@ -57,11 +54,12 @@ export default function Dashboard() {
 
           <div className="bg-indigo-50 border border-indigo-100 rounded-xl p-6">
             <h2 className="text-lg font-bold text-indigo-900 mb-2">Твой прогресс</h2>
-            <p className="text-indigo-700">Пока здесь пусто, но совсем скоро тут появится твой первый курс по HTML/CSS/JS и оценки!</p>
+            <p className="text-indigo-700 mb-4">Пока здесь пусто, но совсем скоро тут появится твой первый курс по HTML/CSS/JS и оценки!</p>
+            
+            <Link href="/courses" className="inline-block bg-indigo-600 text-white px-6 py-2 rounded-lg font-bold hover:bg-indigo-700 transition">
+              Перейти к курсам
+            </Link>
 
-            <Link href="/courses" className="inline-block mt-4 bg-indigo-600 text-white px-6 py-2 rounded-lg font-bold hover:bg-indigo-700 transition">
-  Перейти к курсам
-</Link>
           </div>
         </div>
       </main>
