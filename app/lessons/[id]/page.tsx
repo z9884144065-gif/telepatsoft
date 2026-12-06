@@ -1,7 +1,7 @@
 "use client";
-import { useState, useEffect } from "react";
+import { useState } from "react";
 import Link from "next/link";
-import { supabase } from "../../lib/supabase"; // Импортируем нашу базу
+import { supabase } from "../../lib/supabase";
 
 export default function Lesson({ params }: { params: { id: string } }) {
   const [code, setCode] = useState("<h1>Привет, мир!</h1>");
@@ -10,14 +10,14 @@ export default function Lesson({ params }: { params: { id: string } }) {
 
   const handleCheck = async () => {
     setIsSaving(true);
-    // Условие правильного ответа
+    // Проверяем, есть ли нужный тег и текст
     if (code.includes("<h1>") && code.includes("Привет, мир!")) {
-      const pointsEarned = 5; // Даем 5 IQ за урок
+      const pointsEarned = 5; // Даем 5 IQ
       
-      // Сохраняем в базу данных Supabase
       const { data: { user } } = await supabase.auth.getUser();
       
       if (user) {
+        // Сохраняем прогресс в Supabase
         const { error } = await supabase.from('user_progress').upsert({
           user_id: user.id,
           lesson_id: params.id,
@@ -35,7 +35,7 @@ export default function Lesson({ params }: { params: { id: string } }) {
         setResult(`Успех! ⭐⭐⭐ (+${pointsEarned} IQ). Войдите в аккаунт, чтобы сохранить прогресс.`);
       }
     } else {
-      setResult("Ошибка: Убедитесь, что используете тег <h1> и текст 'Привет, мир!'.");
+      setResult("Ошибка: Убедитесь, что используете тег <h1> и текст «Привет, мир!».");
     }
     setIsSaving(false);
   };
@@ -57,7 +57,8 @@ export default function Lesson({ params }: { params: { id: string } }) {
         <div className="flex flex-col gap-4">
           <div className="bg-white p-6 rounded-xl border border-slate-200 shadow-sm">
             <h2 className="text-xl font-bold mb-2">Задание (Урок {params.id})</h2>
-            <p className="text-slate-600">Создайте заголовок первого уровня (тег <code>&lt;h1&gt;</code>) с текстом &quot;Привет, мир!&quot;.</p>
+            {/* Здесь мы используем безопасные кавычки-елочки */}
+            <p className="text-slate-600">Создайте заголовок первого уровня (тег <code>&lt;h1&gt;</code>) с текстом «Привет, мир!».</p>
           </div>
           
           <div className="bg-slate-900 rounded-xl overflow-hidden flex-1 flex flex-col shadow-lg">
