@@ -105,7 +105,7 @@ export default function Home() {
               <div className="text-slate-500 mb-2">&lt;!-- Твой первый код --&gt;</div>
               <div><span className="text-blue-400">&lt;h1&gt;</span><span className="text-white">Привет, мир!</span><span className="text-blue-400">&lt;/h1&gt;</span></div>
               <div><span className="text-blue-400">&lt;p&gt;</span><span className="text-white">Я учусь программировать.</span><span className="text-blue-400">&lt;/p&gt;</span></div>
-              <div><span className="text-blue-400">&lt;button</span> <span className="text-yellow-300">style</span>=<span className="text-green-300">"color: red"</span><span className="text-blue-400">&gt;</span><span className="text-white">Нажми меня</span><span className="text-blue-400">&lt;/button&gt;</span></div>
+              <div><span className="text-blue-400">&lt;button</span> <span className="text-yellow-300">style</span>=<span className="text-green-300">{`"color: red"`}</span><span className="text-blue-400">&gt;</span><span className="text-white">Нажми меня</span><span className="text-blue-400">&lt;/button&gt;</span></div>
             </div>
 
             {/* Фейковый Preview */}
