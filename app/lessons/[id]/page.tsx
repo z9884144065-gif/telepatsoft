@@ -1,17 +1,43 @@
 "use client";
-import { useState } from "react";
+import { useState, useEffect } from "react";
 import Link from "next/link";
+import { supabase } from "../../lib/supabase"; // Импортируем нашу базу
 
 export default function Lesson({ params }: { params: { id: string } }) {
   const [code, setCode] = useState("<h1>Привет, мир!</h1>");
   const [result, setResult] = useState("");
+  const [isSaving, setIsSaving] = useState(false);
 
-  const handleCheck = () => {
+  const handleCheck = async () => {
+    setIsSaving(true);
+    // Условие правильного ответа
     if (code.includes("<h1>") && code.includes("Привет, мир!")) {
-      setResult("Успех! Вы создали правильный заголовок! ⭐⭐⭐ (+100 IQ)");
+      const pointsEarned = 5; // Даем 5 IQ за урок
+      
+      // Сохраняем в базу данных Supabase
+      const { data: { user } } = await supabase.auth.getUser();
+      
+      if (user) {
+        const { error } = await supabase.from('user_progress').upsert({
+          user_id: user.id,
+          lesson_id: params.id,
+          completed: true,
+          score: pointsEarned
+        }, { onConflict: 'user_id, lesson_id' });
+
+        if (error) {
+          console.error(error);
+          setResult("Успех! Но не удалось сохранить результат в базу.");
+        } else {
+          setResult(`Успех! Задание выполнено! ⭐⭐⭐ (+${pointsEarned} IQ сохранено в ваш профиль)`);
+        }
+      } else {
+        setResult(`Успех! ⭐⭐⭐ (+${pointsEarned} IQ). Войдите в аккаунт, чтобы сохранить прогресс.`);
+      }
     } else {
-      setResult("Ошибка: Убедитесь, что используете тег <h1> и текст Привет, мир!.");
+      setResult("Ошибка: Убедитесь, что используете тег <h1> и текст 'Привет, мир!'.");
     }
+    setIsSaving(false);
   };
 
   return (
@@ -46,8 +72,12 @@ export default function Lesson({ params }: { params: { id: string } }) {
             />
           </div>
           
-          <button onClick={handleCheck} className="bg-indigo-600 text-white py-3 rounded-lg font-bold hover:bg-indigo-700 transition shadow-lg shadow-indigo-200">
-            Проверить код
+          <button 
+            onClick={handleCheck} 
+            disabled={isSaving}
+            className="bg-indigo-600 text-white py-3 rounded-lg font-bold hover:bg-indigo-700 transition shadow-lg shadow-indigo-200 disabled:opacity-50"
+          >
+            {isSaving ? "Сохранение..." : "Проверить код"}
           </button>
           
           {result && (
