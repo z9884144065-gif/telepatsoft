@@ -7,6 +7,8 @@ import Link from "next/link";
 
 export default function Dashboard() {
   const [user, setUser] = useState<any>(null);
+  const [progress, setProgress] = useState<any[]>([]);
+  const [totalIq, setTotalIq] = useState(0);
   const [loading, setLoading] = useState(true);
   const router = useRouter();
 
@@ -17,6 +19,20 @@ export default function Dashboard() {
         router.push("/login");
       } else {
         setUser(session.user);
+        
+        // Запрашиваем прогресс из базы данных
+        const { data: progressData } = await supabase
+          .from('user_progress')
+          .select('*')
+          .order('updated_at', { ascending: false });
+
+        if (progressData) {
+          setProgress(progressData);
+          // Считаем общий IQ
+          const total = progressData.reduce((sum, item) => sum + item.score, 0);
+          setTotalIq(total);
+        }
+        
         setLoading(false);
       }
     };
@@ -52,9 +68,26 @@ export default function Dashboard() {
           </h1>
           <p className="text-slate-500 mb-8">Добро пожаловать в твой личный кабинет.</p>
 
-          <div className="bg-indigo-50 border border-indigo-100 rounded-xl p-6">
-            <h2 className="text-lg font-bold text-indigo-900 mb-2">Твой прогресс</h2>
-            <p className="text-indigo-700 mb-4">Пока здесь пусто, но совсем скоро тут появится твой первый курс по HTML/CSS/JS и оценки!</p>
+          <div className="bg-indigo-50 border border-indigo-100 rounded-xl p-6 mb-6">
+            <div className="flex justify-between items-center mb-4">
+              <h2 className="text-lg font-bold text-indigo-900">Твой прогресс</h2>
+              <div className="bg-indigo-600 text-white font-bold px-4 py-1 rounded-full shadow-md">
+                {totalIq} IQ
+              </div>
+            </div>
+            
+            {progress.length === 0 ? (
+              <p className="text-indigo-700 mb-4">Вы пока не выполнили ни одного задания. Самое время начать!</p>
+            ) : (
+              <div className="space-y-3 mb-6">
+                {progress.map((item) => (
+                  <div key={item.id} className="flex justify-between items-center bg-white p-3 rounded-lg border border-indigo-100">
+                    <span className="font-medium text-slate-700">Урок {item.lesson_id}: Пройден</span>
+                    <span className="text-sm font-bold text-green-600">+{item.score} IQ</span>
+                  </div>
+                ))}
+              </div>
+            )}
             
             <Link href="/courses" className="inline-block bg-indigo-600 text-white px-6 py-2 rounded-lg font-bold hover:bg-indigo-700 transition">
               Перейти к курсам
