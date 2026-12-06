@@ -25,9 +25,9 @@ export default function Lesson({ params }: { params: { id: string } }) {
           score: pointsEarned
         }, { onConflict: 'user_id, lesson_id' });
 
-        if (error) {
+                if (error) {
           console.error(error);
-          setResult("Успех! Но не удалось сохранить результат в базу.");
+          setResult(`Ошибка БД: ${error.message}`);
         } else {
           setResult(`Успех! Задание выполнено! ⭐⭐⭐ (+${pointsEarned} IQ сохранено в ваш профиль)`);
         }
