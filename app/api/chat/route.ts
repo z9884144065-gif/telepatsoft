@@ -1,37 +1,30 @@
 import { NextResponse } from 'next/server';
 import OpenAI from 'openai';
 
-// Подключаем OpenAI с нашим секретным ключом из Vercel
-const openai = new OpenAI({
-  apiKey: process.env.OPENAI_API_KEY,
-});
+// Эта строка говорит Next.js, что роут должен работать только динамически (в момент запроса)
+export const dynamic = 'force-dynamic';
 
 export async function POST(req: Request) {
   try {
-    // Получаем сообщения от ученика
-    const { messages } = await req.json();
+    // 1. Создаем клиента ВНУТРИ функции, чтобы ключ читался во время запроса
+    const openai = new OpenAI({
+      apiKey: process.env.OPENAI_API_KEY,
+    });
 
-    // Настраиваем характер учителя
+    const { messages } = await req.json();
     const systemPrompt = `Ты — Синтакс, ИИ-преподаватель программирования на платформе TelepatSoft. 
     Ты объясняешь сложные вещи простым языком. 
     Если ученик просит показать пример, ты пишешь код в блоках \`\`\`html. 
-    Если ученик просит картинку или видео, ты можешь использовать Markdown для вставки изображений (например, ![описание](https://source.unsplash.com/random/?coding)) или видео с YouTube (через iframe).
     Отвечай дружелюбно, кратко и по делу.`;
 
-    // Отправляем запрос в ChatGPT (модель gpt-4o-mini - быстрая и дешевая)
     const response = await openai.chat.completions.create({
-      model: "gpt-4o-mini", 
-      messages: [
-        { role: "system", content: systemPrompt },
-        ...messages
-      ],
+      model: "gpt-4o-mini",
+      messages: [{ role: "system", content: systemPrompt }, ...messages],
     });
 
-    // Возвращаем ответ на сайт
     return NextResponse.json({ message: response.choices[0].message.content });
-    
-  } catch (error) {
+  } catch (error: any) {
     console.error("Ошибка OpenAI:", error);
-    return NextResponse.json({ error: 'Ошибка при обращении к ИИ' }, { status: 500 });
+    return NextResponse.json({ error: error.message || 'Ошибка при обращении к ИИ' }, { status: 500 });
   }
 }
