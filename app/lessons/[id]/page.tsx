@@ -53,7 +53,7 @@ export default function Lesson({ params }: { params: { id: string } }) {
     setResult("");
   }, [lesson]);
 
-  // Прокрутка чата вниз
+  // Автопрокрутка чата вниз
   useEffect(() => {
     chatEndRef.current?.scrollIntoView({ behavior: "smooth" });
   }, [chatMessages, isTyping]);
@@ -88,31 +88,39 @@ export default function Lesson({ params }: { params: { id: string } }) {
       const res = await fetch("/api/chat", {
         method: "POST",
         headers: { "Content-Type": "application/json" },
-        body: JSON.stringify({ messages: newMessages.slice(1) }) // Отправляем без первого приветствия
+        body: JSON.stringify({ messages: newMessages.slice(1) })
       });
+      
+      // Проверка: не вернул ли Vercel HTML-страницу вместо JSON (защита от ботов)
+      const contentType = res.headers.get("content-type");
+      if (contentType && contentType.includes("text/html")) {
+        throw new Error("Vercel Security Checkpoint. Запрос заблокирован.");
+      }
+
       const data = await res.json();
       
       if (data.message) {
         setChatMessages([...newMessages, { role: "assistant", content: data.message }]);
       } else {
-        setChatMessages([...newMessages, { role: "assistant", content: "Извини, произошла ошибка. Проверь ключи API." }]);
+        setChatMessages([...newMessages, { role: "assistant", content: `Ошибка API: ${data.error || 'Неизвестная ошибка'}` }]);
       }
-    } catch (error) {
-      setChatMessages([...newMessages, { role: "assistant", content: "Извини, произошла ошибка сети." }]);
+    } catch (error: any) {
+      setChatMessages([...newMessages, { role: "assistant", content: `Системная ошибка: ${error.message}. Проверьте настройки Vercel.` }]);
     }
     setIsTyping(false);
   };
 
   return (
     <div className="min-h-screen bg-slate-50 flex flex-col">
+      {/* Навигация */}
       <nav className="bg-white border-b border-slate-200 p-4 shrink-0">
         <div className="max-w-7xl mx-auto flex justify-between items-center">
           <Link href="/" className="text-xl font-extrabold">Telepat<span className="text-indigo-600">Soft</span></Link>
-          <Link href="/courses" className="text-sm font-semibold text-slate-600">← К курсам</Link>
+          <Link href="/courses" className="text-sm font-semibold text-slate-600 hover:text-indigo-600">← К курсам</Link>
         </div>
       </nav>
 
-      {/* Рабочая зона (3 колонки) */}
+      {/* Рабочая зона (3 колонки на больших экранах) */}
       <div className="flex-1 max-w-[1600px] mx-auto w-full p-4 grid lg:grid-cols-12 gap-4">
         
         {/* Колонка 1: Задание и Код */}
