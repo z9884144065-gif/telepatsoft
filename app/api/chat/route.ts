@@ -22,7 +22,7 @@ export async function POST(req: Request) {
 
     const response = await openai.chat.completions.create({
       // Бесплатная модель через Vercel AI Gateway
-      model: "nvidia/nemotron-3.5-lightning-free", 
+      model: "openai/gpt-4o-mini", 
       messages: [{ role: "system", content: systemPrompt }, ...messages],
     });
 
