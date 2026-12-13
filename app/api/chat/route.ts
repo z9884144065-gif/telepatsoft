@@ -6,9 +6,8 @@ export const dynamic = 'force-dynamic';
 export async function POST(req: Request) {
   try {
     const openai = new OpenAI({
-      // ВОТ ЗДЕСЬ МЫ МЕНЯЕМ НАЗВАНИЯ ПЕРЕМЕННЫХ:
       apiKey: process.env.GITHUB_AI_TOKEN,
-      baseURL: process.env.GITHUB_AI_URL, 
+      baseURL: process.env.GITHUB_AI_URL,
     });
 
     const { messages } = await req.json();
@@ -19,10 +18,16 @@ export async function POST(req: Request) {
     Отвечай дружелюбно, кратко и по делу.`;
 
     const response = await openai.chat.completions.create({
-      // Для GitHub Models модель пишется без приставки openai/
-      model: "gpt-4o-mini", 
+      // Добавляем префикс openai/ - это часто решает проблему с GitHub
+      model: "openai/gpt-4o-mini", 
       messages: [{ role: "system", content: systemPrompt }, ...messages],
     });
+
+    // Проверка: если ответ пустой или без choices, выводим понятную ошибку
+    if (!response || !response.choices || response.choices.length === 0) {
+      console.error("Пустой ответ от сервера:", response);
+      return NextResponse.json({ error: "Сервер не вернул ответ. Проверьте название модели." }, { status: 500 });
+    }
 
     return NextResponse.json({ message: response.choices[0].message.content });
   } catch (error: any) {
