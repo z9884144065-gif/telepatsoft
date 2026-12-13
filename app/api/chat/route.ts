@@ -18,7 +18,7 @@ export async function POST(req: Request) {
     Отвечай дружелюбно, кратко и по делу.`;
 
     const response = await openai.chat.completions.create({
-      model: "llama-3.3-70b-versatile", 
+      model: "openai/gpt-oss-120b", 
       messages: [{ role: "system", content: systemPrompt }, ...messages],
     });
 
