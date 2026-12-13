@@ -1,28 +1,26 @@
 import { NextResponse } from 'next/server';
 import OpenAI from 'openai';
 
-// Отключаем кэширование при сборке, чтобы Vercel не ругался
 export const dynamic = 'force-dynamic';
 
 export async function POST(req: Request) {
   try {
     const openai = new OpenAI({
-      apiKey: process.env.OPENAI_API_KEY,
-      // Подключаемся к Vercel AI Gateway
-      baseURL: process.env.OPENAI_BASE_URL, 
+      // ВОТ ЗДЕСЬ МЫ МЕНЯЕМ НАЗВАНИЯ ПЕРЕМЕННЫХ:
+      apiKey: process.env.GITHUB_AI_TOKEN,
+      baseURL: process.env.GITHUB_AI_URL, 
     });
 
     const { messages } = await req.json();
     
-    // Характер нашего ИИ-учителя
     const systemPrompt = `Ты — Синтакс, ИИ-преподаватель программирования на платформе TelepatSoft. 
     Ты объясняешь сложные вещи простым языком. 
     Если ученик просит показать пример, ты пишешь код в блоках \`\`\`html. 
     Отвечай дружелюбно, кратко и по делу.`;
 
     const response = await openai.chat.completions.create({
-      // Бесплатная модель через Vercel AI Gateway
-      model: "openai/gpt-4o-mini", 
+      // Для GitHub Models модель пишется без приставки openai/
+      model: "gpt-4o-mini", 
       messages: [{ role: "system", content: systemPrompt }, ...messages],
     });
 
