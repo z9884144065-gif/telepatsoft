@@ -7,7 +7,8 @@ export async function POST(req: Request) {
   try {
     const openai = new OpenAI({
       apiKey: process.env.GITHUB_AI_TOKEN,
-      baseURL: process.env.GITHUB_AI_URL,
+      // Используем актуальный адрес GitHub Models
+      baseURL: process.env.GITHUB_AI_URL || "https://models.github.ai/inference",
     });
 
     const { messages } = await req.json();
@@ -18,15 +19,15 @@ export async function POST(req: Request) {
     Отвечай дружелюбно, кратко и по делу.`;
 
     const response = await openai.chat.completions.create({
-      // Добавляем префикс openai/ - это часто решает проблему с GitHub
+      // Для GitHub Models используется префикс openai/
       model: "openai/gpt-4o-mini", 
       messages: [{ role: "system", content: systemPrompt }, ...messages],
     });
 
-    // Проверка: если ответ пустой или без choices, выводим понятную ошибку
+    // Проверка на наличие ответа
     if (!response || !response.choices || response.choices.length === 0) {
-      console.error("Пустой ответ от сервера:", response);
-      return NextResponse.json({ error: "Сервер не вернул ответ. Проверьте название модели." }, { status: 500 });
+      console.error("Пустой ответ от сервера. Полный ответ:", JSON.stringify(response));
+      return NextResponse.json({ error: "Сервер вернул пустой ответ. Попробуйте переформулировать вопрос." }, { status: 500 });
     }
 
     return NextResponse.json({ message: response.choices[0].message.content });
