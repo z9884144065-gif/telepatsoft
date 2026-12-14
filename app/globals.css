@@ -2,26 +2,105 @@
 @tailwind components;
 @tailwind utilities;
 
-:root {
-  --foreground-rgb: 0, 0, 0;
-  --background-start-rgb: 214, 219, 220;
-  --background-end-rgb: 255, 255, 255;
-}
+@import url('https://fonts.googleapis.com/css2?family=Orbitron:wght@400;700;900&family=Inter:wght@400;600;800&display=swap');
 
-@media (prefers-color-scheme: dark) {
-  :root {
-    --foreground-rgb: 255, 255, 255;
-    --background-start-rgb: 0, 0, 0;
-    --background-end-rgb: 0, 0, 0;
-  }
+:root {
+  --neon-cyan: #00f0ff;
+  --neon-magenta: #ff00e5;
+  --neon-purple: #7b2ff7;
+  --bg-deep: #05070d;
 }
 
 body {
-  color: rgb(var(--foreground-rgb));
-  background: linear-gradient(
-      to bottom,
-      transparent,
-      rgb(var(--background-end-rgb))
-    )
-    rgb(var(--background-start-rgb));
+  background-color: var(--bg-deep);
+  color: #e6f7ff;
+  font-family: 'Inter', system-ui, sans-serif;
+  background-image:
+    radial-gradient(circle at 20% 20%, rgba(0, 240, 255, 0.08), transparent 40%),
+    radial-gradient(circle at 80% 60%, rgba(255, 0, 229, 0.08), transparent 45%),
+    linear-gradient(rgba(0, 240, 255, 0.03) 1px, transparent 1px),
+    linear-gradient(90deg, rgba(0, 240, 255, 0.03) 1px, transparent 1px);
+  background-size: auto, auto, 40px 40px, 40px 40px;
+}
+
+h1, h2, h3, .font-extrabold {
+  font-family: 'Orbitron', 'Inter', sans-serif;
+  letter-spacing: 0.02em;
+}
+
+/* Перекрашиваем светлые Tailwind-классы в стеклянные тёмные панели */
+.bg-white,
+.bg-slate-50,
+.bg-slate-100 {
+  background-color: rgba(10, 18, 32, 0.72) !important;
+  backdrop-filter: blur(14px);
+  border-color: rgba(0, 240, 255, 0.18) !important;
+}
+
+.border-slate-100,
+.border-slate-200,
+.border-slate-300 {
+  border-color: rgba(0, 240, 255, 0.18) !important;
+}
+
+.text-slate-900,
+.text-slate-800,
+.text-slate-700 {
+  color: #e6f7ff !important;
+}
+
+.text-slate-600,
+.text-slate-500,
+.text-slate-400 {
+  color: #8fb3c7 !important;
+}
+
+.bg-indigo-600,
+.bg-indigo-700 {
+  background: linear-gradient(135deg, var(--neon-cyan), var(--neon-purple)) !important;
+  box-shadow: 0 0 18px rgba(0, 240, 255, 0.35);
+}
+
+.bg-indigo-50,
+.bg-indigo-100 {
+  background-color: rgba(0, 240, 255, 0.08) !important;
+}
+
+.text-indigo-600,
+.text-indigo-700,
+.text-indigo-900 {
+  color: var(--neon-cyan) !important;
+}
+
+.shadow-xl,
+.shadow-2xl,
+.shadow-lg {
+  box-shadow: 0 0 30px rgba(0, 240, 255, 0.12), 0 0 10px rgba(255, 0, 229, 0.08) !important;
+}
+
+/* Голографические панели */
+.glass-panel {
+  background: rgba(8, 16, 30, 0.65);
+  border: 1px solid rgba(0, 240, 255, 0.25);
+  backdrop-filter: blur(18px);
+  box-shadow: 0 0 25px rgba(0, 240, 255, 0.15), inset 0 0 25px rgba(0, 240, 255, 0.05);
+  border-radius: 1rem;
+}
+
+.neon-text {
+  color: var(--neon-cyan);
+  text-shadow: 0 0 8px rgba(0, 240, 255, 0.8), 0 0 20px rgba(0, 240, 255, 0.4);
+}
+
+.cyber-btn {
+  background: linear-gradient(135deg, rgba(0,240,255,0.2), rgba(123,47,247,0.25));
+  border: 1px solid rgba(0,240,255,0.5);
+  color: #e6f7ff;
+  box-shadow: 0 0 15px rgba(0,240,255,0.25);
+  transition: all 0.2s ease;
+}
+
+.cyber-btn:hover {
+  box-shadow: 0 0 25px rgba(0,240,255,0.6);
+  transform: translateY(-1px);
 }
