@@ -40,9 +40,8 @@ export default function Lesson({ params }: { params: { id: string } }) {
   const [result, setResult] = useState("");
   const [isSaving, setIsSaving] = useState(false);
 
-  // Состояния для чата
   const [chatMessages, setChatMessages] = useState<{role: string, content: string}[]>([
-    { role: "assistant", content: `Привет! Я Синтакс, твой ИИ-учитель. Если тебе что-то непонятно в этом уроке — спрашивай! Я могу показать примеры, картинки или видео.` }
+    { role: "assistant", content: `Привет! Я Синтакс, твой ИИ-учитель. Если тебе что-то непонятно в этом уроке — спрашивай!` }
   ]);
   const [userInput, setUserInput] = useState("");
   const [isTyping, setIsTyping] = useState(false);
@@ -53,7 +52,27 @@ export default function Lesson({ params }: { params: { id: string } }) {
     setResult("");
   }, [lesson]);
 
-  // Автопрокрутка чата вниз
+  // Загрузка истории чата
+  useEffect(() => {
+    const loadChat = async () => {
+      const { data: { user } } = await supabase.auth.getUser();
+      if (!user) return;
+      const { data } = await supabase
+        .from('chat_messages')
+        .select('role, content')
+        .eq('user_id', user.id)
+        .eq('lesson_id', params.id)
+        .order('created_at', { ascending: true });
+      if (data && data.length > 0) {
+        setChatMessages([
+          { role: "assistant", content: `Привет! Я Синтакс, твой ИИ-учитель. Продолжаем урок ${params.id}.` },
+          ...data
+        ]);
+      }
+    };
+    loadChat();
+  }, [params.id]);
+
   useEffect(() => {
     chatEndRef.current?.scrollIntoView({ behavior: "smooth" });
   }, [chatMessages, isTyping]);
@@ -76,58 +95,54 @@ export default function Lesson({ params }: { params: { id: string } }) {
     setIsSaving(false);
   };
 
+  const saveMessage = async (role: string, content: string) => {
+    const { data: { user } } = await supabase.auth.getUser();
+    if (!user) return;
+    await supabase.from('chat_messages').insert({
+      user_id: user.id,
+      lesson_id: params.id,
+      role,
+      content
+    });
+  };
+
   const sendMessage = async () => {
     if (!userInput.trim()) return;
-    
-    const newMessages = [...chatMessages, { role: "user", content: userInput }];
+    const userText = userInput;
+    const newMessages = [...chatMessages, { role: "user", content: userText }];
     setChatMessages(newMessages);
     setUserInput("");
     setIsTyping(true);
+    await saveMessage("user", userText);
 
     try {
       const res = await fetch("/api/chat", {
         method: "POST",
         headers: { "Content-Type": "application/json" },
-        body: JSON.stringify({ messages: newMessages.slice(1) })
+        body: JSON.stringify({ messages: newMessages.slice(1).map(m => ({ role: m.role, content: m.content })) })
       });
-      
-      // Проверка: не вернул ли Vercel HTML-страницу вместо JSON (защита от ботов)
-      const contentType = res.headers.get("content-type");
-      if (contentType && contentType.includes("text/html")) {
-        throw new Error("Vercel Security Checkpoint. Запрос заблокирован.");
-      }
-
       const data = await res.json();
-      
-      if (data.message) {
-        setChatMessages([...newMessages, { role: "assistant", content: data.message }]);
-      } else {
-        setChatMessages([...newMessages, { role: "assistant", content: `Ошибка API: ${data.error || 'Неизвестная ошибка'}` }]);
-      }
+      const answer = data.message || `Ошибка API: ${data.error || 'неизвестно'}`;
+      setChatMessages([...newMessages, { role: "assistant", content: answer }]);
+      await saveMessage("assistant", answer);
     } catch (error: any) {
-      setChatMessages([...newMessages, { role: "assistant", content: `Системная ошибка: ${error.message}. Проверьте настройки Vercel.` }]);
+      setChatMessages([...newMessages, { role: "assistant", content: `Системная ошибка: ${error.message}` }]);
     }
     setIsTyping(false);
   };
 
   return (
-    <div className="min-h-screen bg-slate-50 flex flex-col">
-      {/* Навигация */}
-      <nav className="bg-white border-b border-slate-200 p-4 shrink-0">
-        <div className="max-w-7xl mx-auto flex justify-between items-center">
-          <Link href="/" className="text-xl font-extrabold">Telepat<span className="text-indigo-600">Soft</span></Link>
-          <Link href="/courses" className="text-sm font-semibold text-slate-600 hover:text-indigo-600">← К курсам</Link>
-        </div>
+    <div className="min-h-screen flex flex-col">
+      <nav className="glass-panel m-3 p-4 flex justify-between items-center">
+        <Link href="/" className="text-xl font-extrabold neon-text">IQAcadem</Link>
+        <Link href="/courses" className="text-sm font-semibold text-slate-300 hover:text-cyan-300">← К курсам</Link>
       </nav>
 
-      {/* Рабочая зона (3 колонки на больших экранах) */}
       <div className="flex-1 max-w-[1600px] mx-auto w-full p-4 grid lg:grid-cols-12 gap-4">
-        
-        {/* Колонка 1: Задание и Код */}
         <div className="lg:col-span-5 flex flex-col gap-4">
-          <div className="bg-white p-5 rounded-xl border border-slate-200 shadow-sm shrink-0">
-            <h2 className="text-lg font-bold mb-2">Урок {params.id}: {lesson.title}</h2>
-            <p className="text-slate-600 whitespace-pre-line text-sm leading-relaxed">{lesson.description}</p>
+          <div className="glass-panel p-5">
+            <h2 className="text-lg font-bold mb-2 neon-text">Урок {params.id}: {lesson.title}</h2>
+            <p className="text-slate-300 whitespace-pre-line text-sm leading-relaxed">{lesson.description}</p>
             <div className="mt-3 inline-block bg-indigo-50 text-indigo-700 font-bold px-3 py-1 rounded-lg text-xs">+{lesson.points} IQ</div>
           </div>
           
@@ -141,7 +156,7 @@ export default function Lesson({ params }: { params: { id: string } }) {
           </div>
           
           <div className="shrink-0">
-            <button onClick={handleCheck} disabled={isSaving} className="w-full bg-indigo-600 text-white py-3 rounded-lg font-bold hover:bg-indigo-700 transition disabled:opacity-50">
+            <button onClick={handleCheck} disabled={isSaving} className="cyber-btn w-full py-3 rounded-lg font-bold disabled:opacity-50">
               Проверить код
             </button>
             {result && (
@@ -150,21 +165,19 @@ export default function Lesson({ params }: { params: { id: string } }) {
           </div>
         </div>
 
-        {/* Колонка 2: Preview */}
-        <div className="lg:col-span-3 bg-white p-4 rounded-xl border border-slate-200 flex flex-col shadow-sm min-h-[300px]">
-          <div className="text-xs font-bold text-slate-400 uppercase tracking-wider mb-2">Preview</div>
-          <iframe title="preview" className="w-full flex-1 border-0 bg-slate-50 rounded-lg shadow-inner"
+        <div className="lg:col-span-3 glass-panel p-4 flex flex-col min-h-[300px]">
+          <div className="text-xs font-bold text-cyan-300 uppercase tracking-wider mb-2">Preview</div>
+          <iframe title="preview" className="w-full flex-1 border-0 bg-slate-50 rounded-lg"
             srcDoc={`<style>body { font-family: system-ui; padding: 20px; }</style>${code}`}
           />
         </div>
 
-        {/* Колонка 3: Чат с ИИ */}
-        <div className="lg:col-span-4 bg-white rounded-xl border border-slate-200 shadow-sm flex flex-col h-[calc(100vh-100px)] sticky top-4">
-          <div className="p-4 border-b border-slate-100 bg-slate-50 rounded-t-xl flex items-center gap-3 shrink-0">
+        <div className="lg:col-span-4 glass-panel flex flex-col h-[calc(100vh-120px)] sticky top-4">
+          <div className="p-4 border-b border-slate-100 flex items-center gap-3">
             <div className="w-10 h-10 rounded-full bg-blue-100 flex items-center justify-center text-xl">👨‍💻</div>
             <div>
-              <h3 className="font-bold text-slate-900 leading-tight">Синтакс</h3>
-              <p className="text-xs text-green-600 font-medium">● Онлайн</p>
+              <h3 className="font-bold neon-text">Синтакс</h3>
+              <p className="text-xs text-green-400 font-medium">● Онлайн</p>
             </div>
           </div>
 
@@ -175,12 +188,10 @@ export default function Lesson({ params }: { params: { id: string } }) {
                   msg.role === "user" ? "bg-indigo-600 text-white rounded-br-none" : "bg-slate-100 text-slate-800 rounded-bl-none"
                 }`}>
                   {msg.role === "assistant" ? (
-                    <div className="prose prose-sm prose-slate max-w-none">
-                       <ReactMarkdown>{msg.content}</ReactMarkdown>
+                    <div className="prose prose-sm prose-invert max-w-none">
+                      <ReactMarkdown>{msg.content}</ReactMarkdown>
                     </div>
-                  ) : (
-                    msg.content
-                  )}
+                  ) : msg.content}
                 </div>
               </div>
             ))}
@@ -188,7 +199,7 @@ export default function Lesson({ params }: { params: { id: string } }) {
             <div ref={chatEndRef} />
           </div>
 
-          <div className="p-3 border-t border-slate-100 shrink-0">
+          <div className="p-3 border-t border-slate-100">
             <div className="flex gap-2">
               <input 
                 type="text" 
@@ -196,9 +207,9 @@ export default function Lesson({ params }: { params: { id: string } }) {
                 onChange={(e) => setUserInput(e.target.value)}
                 onKeyDown={(e) => e.key === "Enter" && sendMessage()}
                 placeholder="Задай вопрос учителю..." 
-                className="flex-1 bg-slate-50 border border-slate-200 rounded-lg px-3 py-2 text-sm focus:outline-none focus:ring-2 focus:ring-indigo-500"
+                className="flex-1 bg-slate-50 border border-slate-200 rounded-lg px-3 py-2 text-sm focus:outline-none focus:ring-2 focus:ring-cyan-400"
               />
-              <button onClick={sendMessage} disabled={isTyping} className="bg-indigo-600 text-white px-4 py-2 rounded-lg font-bold hover:bg-indigo-700 disabled:opacity-50">
+              <button onClick={sendMessage} disabled={isTyping} className="cyber-btn px-4 py-2 rounded-lg font-bold disabled:opacity-50">
                 ➤
               </button>
             </div>
