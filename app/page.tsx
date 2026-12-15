@@ -9,7 +9,6 @@ export default function Home() {
   const [loading, setLoading] = useState(true);
 
   useEffect(() => {
-    // Проверяем, вошел ли пользователь
     const checkUser = async () => {
       const { data: { session } } = await supabase.auth.getSession();
       setUser(session?.user || null);
@@ -19,26 +18,35 @@ export default function Home() {
   }, []);
 
   return (
-    <div className="min-h-screen bg-white text-slate-900 font-sans selection:bg-indigo-100">
-      
-      {/* Навигация */}
-      <nav className="p-6 max-w-7xl mx-auto flex justify-between items-center border-b border-slate-100">
-        <div className="text-2xl font-extrabold tracking-tight">
-          Telepat<span className="text-indigo-600">Soft</span>
-        </div>
-        <div className="flex gap-6 items-center">
-          <Link href="/courses" className="text-slate-600 font-semibold hover:text-indigo-600 transition hidden sm:block">
-            Курсы
+    <div className="min-h-screen text-slate-100">
+      <nav className="glass-panel m-3 p-4 flex flex-wrap justify-between items-center gap-4">
+        <div className="flex items-center gap-6">
+          <Link href="/" className="text-2xl font-extrabold tracking-tight">
+            <span className="neon-text">IQ</span>Academ
           </Link>
-          
-          {/* Кнопка меняется в зависимости от того, вошел пользователь или нет */}
+          <div className="hidden md:flex items-center gap-5 text-sm font-medium text-slate-300">
+            <Link href="/courses" className="hover:text-cyan-300 transition">Курсы</Link>
+            <Link href="/conference" className="hover:text-cyan-300 transition">Конференция</Link>
+            {user && (
+              <Link href="/dashboard" className="hover:text-cyan-300 transition">Кабинет</Link>
+            )}
+          </div>
+        </div>
+
+        <div className="flex items-center gap-3">
           {!loading && (
             user ? (
-              <Link href="/dashboard" className="bg-indigo-600 text-white px-6 py-2.5 rounded-xl font-bold hover:bg-indigo-700 transition shadow-lg shadow-indigo-200">
+              <Link
+                href="/dashboard"
+                className="px-5 py-2.5 rounded-xl font-bold bg-gradient-to-r from-indigo-600 to-cyan-500 hover:from-indigo-500 hover:to-cyan-400 transition shadow-lg shadow-cyan-500/20"
+              >
                 Личный кабинет
               </Link>
             ) : (
-              <Link href="/login" className="bg-slate-900 text-white px-6 py-2.5 rounded-xl font-bold hover:bg-slate-800 transition">
+              <Link
+                href="/login"
+                className="px-5 py-2.5 rounded-xl font-bold border border-cyan-400/40 text-cyan-300 hover:bg-cyan-400/10 transition"
+              >
                 Войти
               </Link>
             )
@@ -46,90 +54,130 @@ export default function Home() {
         </div>
       </nav>
 
-      {/* Главный экран */}
-      <main className="max-w-7xl mx-auto px-6 py-20 lg:py-32 grid lg:grid-cols-2 gap-16 items-center">
-        
-        {/* Левая часть: Текст и Кнопки */}
+      <main className="max-w-7xl mx-auto px-4 md:px-8 py-16 lg:py-24 grid lg:grid-cols-2 gap-16 items-center">
         <div>
-          <div className="flex items-center gap-2 mb-6">
-            <div className="flex text-yellow-400 text-lg">★★★★★</div>
-            <span className="text-slate-600 font-medium text-sm">Первый курс — HTML/CSS/JS</span>
+          <div className="inline-block px-4 py-1.5 rounded-full text-xs border border-cyan-400/40 text-cyan-300 mb-6">
+            ✦ ПЕРВЫЙ КУРС — HTML / CSS / JS
           </div>
-          
-          <h1 className="text-5xl lg:text-7xl font-extrabold tracking-tight leading-[1.1] mb-6">
-            Учись писать код <br className="hidden lg:block"/>
-            через <span className="text-transparent bg-clip-text bg-gradient-to-r from-indigo-600 to-purple-600">живой опыт</span>
+
+          <h1 className="text-5xl lg:text-6xl font-extrabold tracking-tight leading-[1.1] mb-6">
+            Учись писать код <br className="hidden lg:block" />
+            через <span className="neon-text">живой опыт</span>
           </h1>
-          
-          <p className="text-lg text-slate-500 mb-10 max-w-lg leading-relaxed">
-            Пишите код слева, смотрите результат справа. ИИ-тьютор подсказывает, а не решает за вас. От первой строки до первого проекта.
+
+          <p className="text-lg text-slate-400 mb-10 max-w-lg leading-relaxed">
+            Пиши код слева, смотри результат справа. ИИ-тьютор подсказывает, а не решает за тебя.
+            От первой строки до первого проекта.
           </p>
-          
+
           <div className="flex flex-col sm:flex-row gap-4">
-            <Link href={user ? "/dashboard" : "/register"} className="bg-indigo-600 text-white px-8 py-4 rounded-xl font-bold text-lg hover:bg-indigo-700 transition shadow-xl shadow-indigo-200 text-center">
+            <Link
+              href={user ? "/dashboard" : "/register"}
+              className="px-8 py-4 rounded-xl font-bold text-lg text-center bg-gradient-to-r from-indigo-600 to-cyan-500 hover:from-indigo-500 hover:to-cyan-400 transition shadow-xl shadow-cyan-500/20"
+            >
               {user ? "Продолжить обучение" : "Начать бесплатно"}
             </Link>
-            <Link href="/courses" className="bg-white text-slate-900 border-2 border-slate-200 px-8 py-4 rounded-xl font-bold text-lg hover:border-slate-300 hover:bg-slate-50 transition text-center">
+            <Link
+              href="/courses"
+              className="px-8 py-4 rounded-xl font-bold text-lg text-center border border-cyan-400/30 text-cyan-300 hover:bg-cyan-400/10 transition"
+            >
               Смотреть курсы
             </Link>
           </div>
-          
-          <div className="mt-8 flex items-center gap-6 text-sm text-slate-500 font-medium">
+
+          <div className="mt-8 flex flex-wrap items-center gap-6 text-sm text-slate-400 font-medium">
             <div className="flex items-center gap-2">
-              <svg className="w-5 h-5 text-green-500" fill="none" stroke="currentColor" viewBox="0 0 24 24"><path strokeLinecap="round" strokeLinejoin="round" strokeWidth="2" d="M5 13l4 4L19 7"></path></svg>
-              Без установки программ
+              <span className="text-green-400">✓</span> Без установки программ
             </div>
             <div className="flex items-center gap-2">
-              <svg className="w-5 h-5 text-green-500" fill="none" stroke="currentColor" viewBox="0 0 24 24"><path strokeLinecap="round" strokeLinejoin="round" strokeWidth="2" d="M5 13l4 4L19 7"></path></svg>
-              Первый результат за 5 минут
+              <span className="text-green-400">✓</span> Первый результат за 5 минут
+            </div>
+            <div className="flex items-center gap-2">
+              <span className="text-green-400">✓</span> ИИ-учитель 24/7
             </div>
           </div>
         </div>
 
-        {/* Правая часть: Красивый макет редактора кода */}
         <div className="relative">
-          {/* Декоративный фон */}
-          <div className="absolute -inset-4 bg-gradient-to-r from-indigo-100 to-purple-100 rounded-3xl blur-2xl opacity-50"></div>
-          
-          <div className="relative bg-slate-900 rounded-2xl border border-slate-700 shadow-2xl overflow-hidden">
-            {/* Шапка редактора */}
-            <div className="bg-slate-800 px-4 py-3 flex items-center gap-2 border-b border-slate-700">
-              <div className="w-3 h-3 rounded-full bg-red-500"></div>
-              <div className="w-3 h-3 rounded-full bg-yellow-500"></div>
-              <div className="w-3 h-3 rounded-full bg-green-500"></div>
+          <div className="absolute -inset-4 bg-gradient-to-r from-indigo-600/20 to-cyan-500/20 rounded-3xl blur-2xl opacity-60" />
+
+          <div className="relative glass-panel overflow-hidden">
+            <div className="bg-slate-900/80 px-4 py-3 flex items-center gap-2 border-b border-cyan-400/20">
+              <div className="w-3 h-3 rounded-full bg-red-500" />
+              <div className="w-3 h-3 rounded-full bg-yellow-500" />
+              <div className="w-3 h-3 rounded-full bg-green-500" />
               <span className="ml-4 text-xs font-mono text-slate-400">index.html</span>
             </div>
-            
-            {/* Код */}
+
             <div className="p-6 font-mono text-sm leading-loose overflow-x-auto">
               <div className="text-slate-500 mb-2">&lt;!-- Твой первый код --&gt;</div>
-              <div><span className="text-blue-400">&lt;h1&gt;</span><span className="text-white">Привет, мир!</span><span className="text-blue-400">&lt;/h1&gt;</span></div>
-              <div><span className="text-blue-400">&lt;p&gt;</span><span className="text-white">Я учусь программировать.</span><span className="text-blue-400">&lt;/p&gt;</span></div>
-              <div><span className="text-blue-400">&lt;button</span> <span className="text-yellow-300">style</span>=<span className="text-green-300">{`"color: red"`}</span><span className="text-blue-400">&gt;</span><span className="text-white">Нажми меня</span><span className="text-blue-400">&lt;/button&gt;</span></div>
+              <div>
+                <span className="text-blue-400">&lt;h1&gt;</span>
+                <span className="text-white">Привет, мир!</span>
+                <span className="text-blue-400">&lt;/h1&gt;</span>
+              </div>
+              <div>
+                <span className="text-blue-400">&lt;p&gt;</span>
+                <span className="text-white">Я учусь программировать.</span>
+                <span className="text-blue-400">&lt;/p&gt;</span>
+              </div>
+              <div>
+                <span className="text-blue-400">&lt;button</span>{" "}
+                <span className="text-yellow-300">style</span>=
+                <span className="text-green-300">{`"color: red"`}</span>
+                <span className="text-blue-400">&gt;</span>
+                <span className="text-white">Нажми меня</span>
+                <span className="text-blue-400">&lt;/button&gt;</span>
+              </div>
             </div>
 
-            {/* Фейковый Preview */}
-            <div className="bg-white p-6 m-4 rounded-xl shadow-inner min-h-[150px]">
-              <div className="text-xs font-bold text-slate-400 uppercase tracking-wider mb-4">Результат</div>
+            <div className="bg-white p-6 m-4 rounded-xl min-h-[150px]">
+              <div className="text-xs font-bold text-slate-400 uppercase tracking-wider mb-4">
+                Результат
+              </div>
               <h1 className="text-2xl font-bold mb-2 text-black">Привет, мир!</h1>
               <p className="text-slate-600 mb-4">Я учусь программировать.</p>
               <button className="text-red-500 font-medium">Нажми меня</button>
             </div>
           </div>
-          
-          {/* Плавающий бейдж с IQ */}
-          <div className="absolute -bottom-6 -left-6 bg-white p-4 rounded-2xl shadow-xl border border-slate-100 flex items-center gap-4">
-            <div className="bg-indigo-100 p-3 rounded-xl">
-              <svg className="w-6 h-6 text-indigo-600" fill="none" stroke="currentColor" viewBox="0 0 24 24"><path strokeLinecap="round" strokeLinejoin="round" strokeWidth="2" d="M13 10V3L4 14h7v7l9-11h-7z"></path></svg>
+
+          <div className="absolute -bottom-6 -left-6 glass-panel p-4 flex items-center gap-4">
+            <div className="bg-cyan-400/10 p-3 rounded-xl">
+              <span className="text-2xl">⚡</span>
             </div>
             <div>
-              <div className="text-sm text-slate-500 font-medium">Твой прогресс</div>
-              <div className="text-xl font-bold text-slate-900">+ 5.0 IQ</div>
+              <div className="text-sm text-slate-400 font-medium">Твой прогресс</div>
+              <div className="text-xl font-bold neon-text">+ 5.0 IQ</div>
             </div>
           </div>
         </div>
-
       </main>
+
+      <section className="max-w-7xl mx-auto px-4 md:px-8 pb-20">
+        <div className="grid md:grid-cols-3 gap-6">
+          <div className="glass-panel p-6">
+            <div className="text-3xl mb-3">🤖</div>
+            <h3 className="text-lg font-bold mb-2">ИИ-учителя</h3>
+            <p className="text-sm text-slate-400">
+              Синтакс, Пифагор и Эйнштейн объясняют темы простым языком и отвечают на вопросы.
+            </p>
+          </div>
+          <div className="glass-panel p-6">
+            <div className="text-3xl mb-3">🎥</div>
+            <h3 className="text-lg font-bold mb-2">Живые конференции</h3>
+            <p className="text-sm text-slate-400">
+              Марафоны и разборы задач с чатом участников и ИИ-помощниками.
+            </p>
+          </div>
+          <div className="glass-panel p-6">
+            <div className="text-3xl mb-3">⭐</div>
+            <h3 className="text-lg font-bold mb-2">IQ и прогресс</h3>
+            <p className="text-sm text-slate-400">
+              Каждое задание сохраняется в твоём профиле. Следи за своим IQ и открывай новые уровни.
+            </p>
+          </div>
+        </div>
+      </section>
     </div>
   );
 }
