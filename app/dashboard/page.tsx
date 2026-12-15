@@ -18,8 +18,7 @@ const coursesCatalog = [
     title: "HTML с нуля: первый заголовок",
     teacher: "Синтакс",
     role: "ИИ-учитель программирования",
-    description: "Создай свой первый HTML-тег <h1> и увидь результат в живом превью.",
-    lessons: 2,
+    description: "Создай свой первый HTML-тег h1 и увидь результат в живом превью.",
     available: true,
     href: "/lessons/1",
   },
@@ -29,7 +28,6 @@ const coursesCatalog = [
     teacher: "Пифагор",
     role: "ИИ-учитель математики",
     description: "Арифметика, дроби, уравнения и логика — шаг за шагом с подсказками ИИ.",
-    lessons: 0,
     available: false,
     href: "/courses",
   },
@@ -39,7 +37,6 @@ const coursesCatalog = [
     teacher: "Эйнштейн",
     role: "ИИ-учитель физики",
     description: "Механика, энергия, электричество и опыты с живыми объяснениями.",
-    lessons: 0,
     available: false,
     href: "/courses",
   },
@@ -69,7 +66,6 @@ export default function Dashboard() {
       const currentUser = session.user;
       setUser(currentUser);
 
-      // Прогресс ученика из Supabase
       const { data: progressData } = await supabase
         .from("user_progress")
         .select("*")
@@ -81,7 +77,6 @@ export default function Dashboard() {
         setTotalIq(iq);
       }
 
-      // Локальная история донатов для этого пользователя
       try {
         const saved = localStorage.getItem(`iqacadem_donations_${currentUser.id}`);
         if (saved) setDonations(JSON.parse(saved));
@@ -117,7 +112,6 @@ export default function Dashboard() {
       } catch {}
     }
 
-    // Пытаемся сохранить в Supabase (если таблица создана)
     if (user) {
       await supabase.from("donations").insert({
         user_id: user.id,
@@ -145,7 +139,6 @@ export default function Dashboard() {
 
   return (
     <div className="min-h-screen bg-transparent text-slate-100">
-      {/* Верхняя навигация */}
       <nav className="glass-panel m-3 p-4 flex flex-wrap justify-between items-center gap-4">
         <div className="flex items-center gap-6">
           <Link href="/" className="text-2xl font-extrabold tracking-tight">
@@ -155,6 +148,7 @@ export default function Dashboard() {
             <Link href="/" className="hover:text-cyan-300 transition">Главная</Link>
             <Link href="/courses" className="hover:text-cyan-300 transition">Курсы</Link>
             <Link href="/dashboard" className="text-cyan-300">Кабинет</Link>
+            <Link href="/conference" className="hover:text-cyan-300 transition">Конференция</Link>
             <Link href="/admin" className="hover:text-cyan-300 transition">Админка</Link>
           </div>
         </div>
@@ -183,9 +177,7 @@ export default function Dashboard() {
         </div>
 
         <div className="grid lg:grid-cols-12 gap-6">
-          {/* Левая колонка */}
           <div className="lg:col-span-7 flex flex-col gap-6">
-            {/* Карточка ученика */}
             <div className="glass-panel p-6">
               <div className="text-xs uppercase tracking-widest text-cyan-300/80 mb-2">
                 Кабинет ученика
@@ -210,7 +202,6 @@ export default function Dashboard() {
               </div>
             </div>
 
-            {/* Вкладки */}
             <div className="flex flex-wrap gap-3">
               <button
                 onClick={() => setActiveTab("courses")}
@@ -244,7 +235,6 @@ export default function Dashboard() {
               </button>
             </div>
 
-            {/* Контент вкладок */}
             {activeTab === "courses" && (
               <div className="glass-panel p-6 space-y-6">
                 {progress.length === 0 && (
@@ -319,8 +309,24 @@ export default function Dashboard() {
               <div className="glass-panel p-6 space-y-4">
                 <h2 className="text-xl font-bold neon-text">Марафоны IQAcadem</h2>
                 <p className="text-sm text-slate-400">
-                  Короткие челленджи на несколько дней. Выполняйте задания каждый день и получайте дополнительные IQ.
+                  Короткие челленджи на несколько дней. Выполняйте задания и заходите в живую конференцию.
                 </p>
+
+                <div className="p-4 rounded-xl border border-cyan-400/20 bg-slate-900/40 flex flex-col sm:flex-row justify-between items-start sm:items-center gap-4">
+                  <div>
+                    <div className="font-bold">Марафон «Семь дней математики»</div>
+                    <div className="text-xs text-slate-400 mt-1">
+                      Идёт сейчас · эксперт Ирина Новакова · чат участников и ИИ-помощники.
+                    </div>
+                  </div>
+                  <Link
+                    href="/conference"
+                    className="shrink-0 px-4 py-2 rounded-xl text-sm font-bold bg-gradient-to-r from-indigo-600 to-cyan-500"
+                  >
+                    Войти в конференцию
+                  </Link>
+                </div>
+
                 <div className="p-4 rounded-xl border border-cyan-400/20 bg-slate-900/40 flex flex-col sm:flex-row justify-between items-start sm:items-center gap-4">
                   <div>
                     <div className="font-bold">7 дней HTML: от тега до страницы</div>
@@ -330,13 +336,10 @@ export default function Dashboard() {
                   </div>
                   <Link
                     href="/lessons/1"
-                    className="px-4 py-2 rounded-xl text-sm font-bold bg-gradient-to-r from-indigo-600 to-cyan-500"
+                    className="shrink-0 px-4 py-2 rounded-xl text-sm font-bold bg-gradient-to-r from-indigo-600 to-cyan-500"
                   >
-                    Начать марафон
+                    Начать
                   </Link>
-                </div>
-                <div className="p-4 rounded-xl border border-slate-700/60 bg-slate-900/20 text-slate-400 text-sm">
-                  Марафон по математике с Пифагором скоро откроется.
                 </div>
               </div>
             )}
@@ -368,7 +371,6 @@ export default function Dashboard() {
             )}
           </div>
 
-          {/* Правая колонка: Поддержать */}
           <div className="lg:col-span-5">
             <div className="glass-panel p-6 sticky top-4">
               <div className="flex items-center justify-between mb-3">
@@ -379,7 +381,6 @@ export default function Dashboard() {
               </div>
               <p className="text-xs text-slate-400 mb-5">
                 Донаты помогают оплачивать серверы, ИИ-модели и разработку новых уроков.
-                В прототипе история хранится в этом браузере и в вашем профиле.
               </p>
 
               <div className="flex flex-wrap gap-2 mb-4">
