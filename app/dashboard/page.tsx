@@ -14,6 +14,16 @@ type Donation = {
 
 const coursesCatalog = [
   {
+    id: "ai-agents",
+    title: "ИИ-агенты с нуля: системный промпт",
+    teacher: "Синтакс",
+    role: "ИИ-учитель по ИИ-агентам",
+    description:
+      "Бесплатный вводный курс из 4 уроков: роль, цель, инструменты, память и ограничения агента.",
+    available: true,
+    href: "/lessons/3",
+  },
+  {
     id: "1",
     title: "HTML с нуля: первый заголовок",
     teacher: "Синтакс",
@@ -248,8 +258,13 @@ export default function Dashboard() {
                   <div className="space-y-3">
                     {coursesCatalog.map((course) => {
                       const isStarted =
-                        course.id === "1" &&
-                        (completedLessonIds.includes("1") || completedLessonIds.includes("2"));
+                        (course.id === "1" &&
+                          (completedLessonIds.includes("1") || completedLessonIds.includes("2"))) ||
+                        (course.id === "ai-agents" &&
+                          (completedLessonIds.includes("3") ||
+                            completedLessonIds.includes("4") ||
+                            completedLessonIds.includes("5") ||
+                            completedLessonIds.includes("6")));
 
                       return (
                         <div
@@ -273,7 +288,7 @@ export default function Dashboard() {
                               href={course.href}
                               className="shrink-0 text-center px-4 py-2 rounded-xl text-sm font-bold bg-gradient-to-r from-indigo-600 to-cyan-500 hover:from-indigo-500 hover:to-cyan-400 transition"
                             >
-                              {isStarted ? "Продолжить" : "+ Записаться"}
+                              {isStarted ? "Продолжить" : "Начать"}
                             </Link>
                           ) : (
                             <span className="shrink-0 text-center px-4 py-2 rounded-xl text-xs font-bold border border-slate-700 text-slate-400">
@@ -336,6 +351,21 @@ export default function Dashboard() {
                   </div>
                   <Link
                     href="/lessons/1"
+                    className="shrink-0 px-4 py-2 rounded-xl text-sm font-bold bg-gradient-to-r from-indigo-600 to-cyan-500"
+                  >
+                    Начать
+                  </Link>
+                </div>
+
+                <div className="p-4 rounded-xl border border-cyan-400/20 bg-slate-900/40 flex flex-col sm:flex-row justify-between items-start sm:items-center gap-4">
+                  <div>
+                    <div className="font-bold">4 дня ИИ-агентов: от роли до ограничений</div>
+                    <div className="text-xs text-slate-400 mt-1">
+                      Бесплатный вводный марафон: собираем системный промпт агента по шагам.
+                    </div>
+                  </div>
+                  <Link
+                    href="/lessons/3"
                     className="shrink-0 px-4 py-2 rounded-xl text-sm font-bold bg-gradient-to-r from-indigo-600 to-cyan-500"
                   >
                     Начать
