@@ -1,12 +1,11 @@
 import Link from "next/link";
+import CourseArt from "../../components/CourseArt";
 
 const subjects = [
   {
     id: "programming",
     title: "Программирование",
     teacher: "Синтакс",
-    avatar: "👨‍💻",
-    color: "bg-blue-100 text-blue-700",
     description:
       "Изучи HTML, CSS, JavaScript и Python. Научись писать чистый код, понимать алгоритмы и создавать собственные сайты с нуля.",
     available: true,
@@ -16,8 +15,6 @@ const subjects = [
     id: "ai-agents",
     title: "ИИ-агенты с нуля",
     teacher: "Синтакс",
-    avatar: "🤖",
-    color: "bg-cyan-100 text-cyan-700",
     description:
       "Бесплатный вводный курс: роль, цель, инструменты, память и ограничения агента. Научись писать системные промпты, которые превращают чат-бота в настоящего агента.",
     available: true,
@@ -27,8 +24,6 @@ const subjects = [
     id: "math",
     title: "Математика",
     teacher: "Пифагор",
-    avatar: "📐",
-    color: "bg-purple-100 text-purple-700",
     description:
       "От базовой арифметики до алгебры и геометрии. Разберёмся, как математика помогает в жизни и программировании.",
     available: false,
@@ -38,8 +33,6 @@ const subjects = [
     id: "physics",
     title: "Физика",
     teacher: "Эйнштейн",
-    avatar: "🍎",
-    color: "bg-orange-100 text-orange-700",
     description:
       "Законы Ньютона, гравитация и энергия. Узнай, как устроен наш мир на самом деле.",
     available: false,
@@ -90,20 +83,17 @@ export default function Courses() {
               key={subject.id}
               className="glass-panel overflow-hidden flex flex-col hover:shadow-[0_0_35px_rgba(0,240,255,0.25)] transition"
             >
-              <div className="p-6 border-b border-cyan-400/15 flex items-center gap-4">
-                <div
-                  className={`w-14 h-14 rounded-full flex items-center justify-center text-3xl shadow-inner ${subject.color}`}
-                >
-                  {subject.avatar}
-                </div>
-                <div>
-                  <h3 className="text-lg font-bold text-slate-100">{subject.title}</h3>
-                  <p className="text-sm text-slate-400">ИИ-тьютор: {subject.teacher}</p>
-                </div>
+              <div className="border-b border-cyan-400/15">
+                <CourseArt id={subject.id} />
               </div>
 
-              <div className="p-6 flex-1 flex flex-col justify-between">
-                <p className="text-slate-300 mb-6 text-sm leading-relaxed">
+              <div className="p-5 pb-3">
+                <h3 className="text-lg font-bold text-slate-100">{subject.title}</h3>
+                <p className="text-sm text-slate-400">ИИ-тьютор: {subject.teacher}</p>
+              </div>
+
+              <div className="px-5 pb-6 flex-1 flex flex-col justify-between">
+                <p className="text-slate-300 mb-5 text-sm leading-relaxed">
                   {subject.description}
                 </p>
 
