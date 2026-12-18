@@ -106,11 +106,6 @@ const lessonsData: Record<string, any> = {
     title: "Дроби: первый урок с Людмилой Алексеевной",
     type: "video",
     videoUrl: "/videos/math/fractions-1.mp4",
-    visuals: [
-      "/videos/math/half.png",
-      "/videos/math/three-quarters.png",
-      "/videos/math/compare.png",
-    ],
     description: `Смотри видеоурок Людмилы Алексеевны. В нём она объясняет, что такое дробь, числитель и знаменатель, и как сравнивать дроби.
 
 После просмотра ответь на вопрос: какая дробь больше — 1/2 или 3/4? Напиши «3/4» или «0.75» в поле ниже.`,
@@ -164,6 +159,45 @@ const lessonsData: Record<string, any> = {
     }
   }
 };
+
+function FractionVisuals() {
+  return (
+    <div className="grid sm:grid-cols-3 gap-4">
+      {/* 1/2 */}
+      <div className="glass-panel p-4 flex flex-col items-center text-center">
+        <svg viewBox="0 0 200 200" className="w-36 h-36 mb-2">
+          <circle cx="100" cy="100" r="80" fill="#0a1430" stroke="#00f0ff" strokeWidth="4" />
+          <path d="M100 20 A80 80 0 0 1 100 180 Z" fill="#22d3ee" opacity="0.75" />
+          <line x1="100" y1="20" x2="100" y2="180" stroke="#00f0ff" strokeWidth="4" />
+        </svg>
+        <div className="text-2xl font-extrabold neon-text">1/2</div>
+        <div className="text-xs text-slate-400">одна из двух частей</div>
+      </div>
+
+      {/* 3/4 */}
+      <div className="glass-panel p-4 flex flex-col items-center text-center">
+        <svg viewBox="0 0 200 200" className="w-36 h-36 mb-2">
+          <circle cx="100" cy="100" r="80" fill="#0a1430" stroke="#a855f7" strokeWidth="4" />
+          <path d="M100 100 L100 20 A80 80 0 1 1 20 100 Z" fill="#a855f7" opacity="0.75" />
+          <line x1="100" y1="20" x2="100" y2="180" stroke="#a855f7" strokeWidth="4" />
+          <line x1="20" y1="100" x2="180" y2="100" stroke="#a855f7" strokeWidth="4" />
+        </svg>
+        <div className="text-2xl font-extrabold text-purple-300">3/4</div>
+        <div className="text-xs text-slate-400">три из четырёх частей</div>
+      </div>
+
+      {/* Сравнение */}
+      <div className="glass-panel p-4 flex flex-col items-center justify-center text-center">
+        <div className="flex items-center gap-3 mb-2">
+          <span className="text-3xl font-extrabold neon-text">1/2</span>
+          <span className="text-3xl font-extrabold text-yellow-400">&lt;</span>
+          <span className="text-3xl font-extrabold text-purple-300">3/4</span>
+        </div>
+        <div className="text-xs text-slate-400">три четверти больше половины</div>
+      </div>
+    </div>
+  );
+}
 
 function parsePrompt(code: string) {
   const pick = (re: RegExp) => {
@@ -319,27 +353,18 @@ export default function Lesson({ params }: { params: { id: string } }) {
 
           {isVideo ? (
             <>
-              <div className="bg-slate-900 rounded-xl overflow-hidden shadow-lg border border-slate-700">
+              {/* Компактный плеер: ограничиваем высоту, чтобы вертикальное видео не растягивалось */}
+              <div className="bg-black/70 rounded-2xl border border-cyan-400/20 p-2 flex justify-center items-center overflow-hidden">
                 <video
                   src={lesson.videoUrl}
                   controls
-                  className="w-full"
+                  playsInline
+                  className="max-h-[60vh] w-auto max-w-full rounded-xl object-contain"
                   poster="/teachers/lyudmila.jpg"
                 />
               </div>
 
-              {lesson.visuals && lesson.visuals.length > 0 && (
-                <div className="grid sm:grid-cols-3 gap-3">
-                  {lesson.visuals.map((src: string) => (
-                    <img
-                      key={src}
-                      src={src}
-                      alt="Схема к уроку"
-                      className="w-full rounded-xl border border-cyan-400/20 bg-slate-900/40"
-                    />
-                  ))}
-                </div>
-              )}
+              {params.id === "7" && <FractionVisuals />}
             </>
           ) : (
             <div className="bg-slate-900 rounded-xl overflow-hidden flex-1 flex flex-col shadow-lg border border-slate-700 min-h-[300px]">
