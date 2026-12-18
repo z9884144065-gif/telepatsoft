@@ -1,0 +1,8 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 600 300">
+  <rect width="600" height="300" fill="#050914"/>
+  <circle cx="150" cy="150" r="100" fill="#0a1430" stroke="#00f0ff" stroke-width="4"/>
+  <path d="M150 50 A100 100 0 0 1 150 250 Z" fill="#22d3ee" opacity="0.7"/>
+  <line x1="150" y1="50" x2="150" y2="250" stroke="#00f0ff" stroke-width="4"/>
+  <text x="300" y="140" fill="#e6f7ff" font-size="42" font-family="Arial">1/2</text>
+  <text x="300" y="190" fill="#8fb3c7" font-size="22" font-family="Arial">одна из двух частей</text>
+</svg>

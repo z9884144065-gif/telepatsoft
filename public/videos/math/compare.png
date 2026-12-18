@@ -1,0 +1,15 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 700 300">
+  <rect width="700" height="300" fill="#050914"/>
+  <circle cx="150" cy="150" r="90" fill="#0a1430" stroke="#00f0ff" stroke-width="4"/>
+  <path d="M150 60 A90 90 0 0 1 150 240 Z" fill="#22d3ee" opacity="0.7"/>
+  <line x1="150" y1="60" x2="150" y2="240" stroke="#00f0ff" stroke-width="4"/>
+  <text x="150" y="290" fill="#e6f7ff" font-size="24" text-anchor="middle" font-family="Arial">1/2</text>
+
+  <circle cx="450" cy="150" r="90" fill="#0a1430" stroke="#a855f7" stroke-width="4"/>
+  <path d="M450 150 L450 60 A90 90 0 1 1 360 150 Z" fill="#a855f7" opacity="0.7"/>
+  <line x1="450" y1="60" x2="450" y2="240" stroke="#a855f7" stroke-width="4"/>
+  <line x1="360" y1="150" x2="540" y2="150" stroke="#a855f7" stroke-width="4"/>
+  <text x="450" y="290" fill="#e6f7ff" font-size="24" text-anchor="middle" font-family="Arial">3/4</text>
+
+  <text x="300" y="140" fill="#fbbf24" font-size="48" text-anchor="middle" font-family="Arial">&gt;</text>
+</svg>
