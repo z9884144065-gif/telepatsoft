@@ -1,11 +1,43 @@
+"use client";
+import { useState } from "react";
 import Link from "next/link";
-import CourseArt from "../../components/CourseArt";
+
+function CourseArt({ id }: { id: string }) {
+  const [failed, setFailed] = useState(false);
+
+  const map: Record<string, string> = {
+    programming: "/courses/programming.jpg",
+    "ai-agents": "/courses/ai-agents.jpg",
+    math: "/courses/math.jpg",
+    physics: "/courses/physics.jpg",
+  };
+
+  if (!failed && map[id]) {
+    return (
+      <img
+        src={map[id]}
+        alt={id}
+        onError={() => setFailed(true)}
+        className="w-full h-44 object-cover"
+      />
+    );
+  }
+
+  return (
+    <div className="w-full h-44 flex items-center justify-center bg-slate-900 text-4xl">
+      {id === "programming" && "👨‍💻"}
+      {id === "ai-agents" && "🤖"}
+      {id === "math" && "📐"}
+      {id === "physics" && "🍎"}
+    </div>
+  );
+}
 
 const subjects = [
   {
     id: "programming",
     title: "Программирование",
-    teacher: "Синтакс",
+    teacher: "Евгений Анатольевич",
     description:
       "Изучи HTML, CSS, JavaScript и Python. Научись писать чистый код, понимать алгоритмы и создавать собственные сайты с нуля.",
     available: true,
@@ -23,11 +55,11 @@ const subjects = [
   {
     id: "math",
     title: "Математика",
-    teacher: "Пифагор",
+    teacher: "Людмила Алексеевна",
     description:
-      "От базовой арифметики до алгебры и геометрии. Разберёмся, как математика помогает в жизни и программировании.",
-    available: false,
-    href: "/courses",
+      "Первый видеоурок — что такое дроби, числитель и знаменатель. Наглядные схемы и разбор сравнения дробей.",
+    available: true,
+    href: "/lessons/7",
   },
   {
     id: "physics",
@@ -51,6 +83,7 @@ export default function Courses() {
           <div className="hidden md:flex items-center gap-5 text-sm font-medium text-slate-300">
             <Link href="/" className="hover:text-cyan-300 transition">Главная</Link>
             <Link href="/courses" className="text-cyan-300">Курсы</Link>
+            <Link href="/teachers" className="hover:text-cyan-300 transition">Преподаватели</Link>
             <Link href="/dashboard" className="hover:text-cyan-300 transition">Кабинет</Link>
             <Link href="/conference" className="hover:text-cyan-300 transition">Конференция</Link>
           </div>
@@ -115,21 +148,6 @@ export default function Courses() {
               </div>
             </div>
           ))}
-        </div>
-
-        <div className="glass-panel mt-10 p-6 flex flex-col sm:flex-row items-center justify-between gap-4">
-          <div>
-            <h3 className="text-lg font-bold neon-text">Идёт конференция</h3>
-            <p className="text-sm text-slate-400 mt-1">
-              Марафон «Семь дней математики» — чат участников, программа и ИИ-помощники.
-            </p>
-          </div>
-          <Link
-            href="/conference"
-            className="shrink-0 px-5 py-3 rounded-xl font-bold bg-gradient-to-r from-indigo-600 to-cyan-500"
-          >
-            Войти в конференцию
-          </Link>
         </div>
       </main>
     </div>
