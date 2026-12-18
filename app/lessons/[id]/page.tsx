@@ -45,13 +45,7 @@ const lessonsData: Record<string, any> = {
 3. Инструменты: — чем он пользуется (поиск, почта, таблицы).
 4. Память: — что он помнит между запросами.
 
-Ваша задача: напишите системный промпт для агента-секретаря со всеми четырьмя блоками.
-
-Пример:
-Ты — секретарь компании
-Цель: планировать встречи и напоминать о дедлайнах
-Инструменты: календарь, почта
-Память: список контактов и встреч`,
+Ваша задача: напишите системный промпт для агента-секретаря со всеми четырьмя блоками.`,
     initialCode: "# Напишите системный промпт агента ниже\n",
     points: 1.0,
     check: (code: string) => {
@@ -68,12 +62,7 @@ const lessonsData: Record<string, any> = {
 Он обязательно должен содержать:
 • роль: строка, начинающаяся с «Ты — аналитик отзывов»
 • строку «Цель:» с описанием задачи
-• строку «Формат ответа:» и требование вывести ровно 3 пункта
-
-Пример:
-Ты — аналитик отзывов
-Цель: найти главные проблемы клиентов в отзывах
-Формат ответа: 3 пункта — плюсы, минусы и совет`,
+• строку «Формат ответа:» и требование вывести ровно 3 пункта`,
     initialCode: "# Напишите промпт агента-аналитика ниже\n",
     points: 1.0,
     check: (code: string) => {
@@ -87,13 +76,7 @@ const lessonsData: Record<string, any> = {
     description: `Агент работает по шагам и вызывает инструменты. Опишем его план.
 
 Ваша задача: опиши план работы агента из трёх шагов.
-Используй строки «Шаг 1:», «Шаг 2:», «Шаг 3:» и добавь строку «Инструменты:», где перечислишь, чем пользуется агент.
-
-Пример:
-Шаг 1: собрать отзывы из таблицы
-Шаг 2: найти повторяющиеся темы
-Шаг 3: выдать отчёт с выводами
-Инструменты: таблицы, поиск`,
+Используй строки «Шаг 1:», «Шаг 2:», «Шаг 3:» и добавь строку «Инструменты:».`,
     initialCode: "# Опишите шаги и инструменты агента ниже\n",
     points: 1.0,
     check: (code: string) => {
@@ -108,13 +91,7 @@ const lessonsData: Record<string, any> = {
 
 Ваша задача: добавь в промпт блок «Ограничения:» с двумя правилами:
 1. «не выдумывай факты»
-2. «если данных нет — скажи об этом»
-
-Можно добавить память: «Память: история диалога».
-
-Пример:
-Ограничения: не выдумывай факты; если данных нет — скажи об этом
-Память: история диалога`,
+2. «если данных нет — скажи об этом»`,
     initialCode: "# Добавьте блок ограничений и памяти ниже\n",
     points: 1.0,
     check: (code: string) => {
@@ -123,6 +100,67 @@ const lessonsData: Record<string, any> = {
         (c.includes("не выдумывай") || c.includes("не придумывай")) &&
         c.includes("если") &&
         (c.includes("нет данных") || c.includes("данных нет"));
+    }
+  },
+  "7": {
+    title: "Дроби: первый урок с Людмилой Алексеевной",
+    type: "video",
+    videoUrl: "/videos/math/fractions-1.mp4",
+    visuals: [
+      "/videos/math/half.png",
+      "/videos/math/three-quarters.png",
+      "/videos/math/compare.png",
+    ],
+    description: `Смотри видеоурок Людмилы Алексеевны. В нём она объясняет, что такое дробь, числитель и знаменатель, и как сравнивать дроби.
+
+После просмотра ответь на вопрос: какая дробь больше — 1/2 или 3/4? Напиши «3/4» или «0.75» в поле ниже.`,
+    hint: "Подсказка: три четверти больше половины. Попробуй «3/4».",
+    initialCode: "",
+    points: 2,
+    nextLesson: "8",
+    check: (code: string) => {
+      const a = code.trim().replace(",", ".");
+      return a === "3/4" || a === "0.75";
+    }
+  },
+  "8": {
+    title: "Сложение дробей с одинаковыми знаменателями",
+    type: "video",
+    videoUrl: "/videos/math/fractions-2.mp4",
+    description: `Продолжаем уроки с Людмилой Алексеевной. Сегодня научимся складывать дроби с одинаковыми знаменателями.
+
+Правило простое: если знаменатели одинаковые, складываем только числители, а знаменатель оставляем тем же.
+
+Пример: 1/5 + 2/5 = 3/5.
+
+Посмотри видео и ответь: чему равно 1/6 + 3/6? Напиши «4/6» или «2/3».`,
+    hint: "Подсказка: сложи числители 1 + 3, знаменатель оставь 6. Получится 4/6.",
+    initialCode: "",
+    points: 2,
+    nextLesson: "9",
+    check: (code: string) => {
+      const a = code.trim().replace(",", ".");
+      return a === "4/6" || a === "2/3";
+    }
+  },
+  "9": {
+    title: "Вычитание дробей с одинаковыми знаменателями",
+    type: "video",
+    videoUrl: "/videos/math/fractions-3.mp4",
+    description: `Ещё один шаг в мире дробей. Сегодня — вычитание.
+
+Если знаменатели одинаковые, вычитаем числители, а знаменатель не меняем.
+
+Пример: 5/8 − 2/8 = 3/8.
+
+Посмотри видео и ответь: чему равно 7/10 − 3/10? Напиши «4/10» или «2/5».`,
+    hint: "Подсказка: вычти числители 7 − 3, знаменатель оставь 10. Получится 4/10.",
+    initialCode: "",
+    points: 2,
+    nextLesson: null,
+    check: (code: string) => {
+      const a = code.trim().replace(",", ".");
+      return a === "4/10" || a === "2/5";
     }
   }
 };
@@ -151,12 +189,15 @@ function parsePrompt(code: string) {
 export default function Lesson({ params }: { params: { id: string } }) {
   const lesson = lessonsData[params.id] || lessonsData["1"];
   const isPrompt = lesson.type === "prompt";
+  const isVideo = lesson.type === "video";
   const [code, setCode] = useState(lesson.initialCode);
   const [result, setResult] = useState("");
   const [isSaving, setIsSaving] = useState(false);
 
   const [chatMessages, setChatMessages] = useState<{ role: string; content: string }[]>([
-    { role: "assistant", content: `Привет! Я Синтакс, твой ИИ-учитель. Если тебе что-то непонятно в этом уроке — спрашивай!` }
+    { role: "assistant", content: isVideo
+      ? `Здравствуйте! Я Людмила Алексеевна. Посмотрите видеоурок, а если что-то непонятно — спрашивайте, я объясню.`
+      : `Привет! Я Синтакс, твой ИИ-учитель. Если тебе что-то непонятно в этом уроке — спрашивай!` }
   ]);
   const [userInput, setUserInput] = useState("");
   const [isTyping, setIsTyping] = useState(false);
@@ -179,13 +220,15 @@ export default function Lesson({ params }: { params: { id: string } }) {
         .order("created_at", { ascending: true });
       if (data && data.length > 0) {
         setChatMessages([
-          { role: "assistant", content: `Привет! Я Синтакс, твой ИИ-учитель. Продолжаем урок ${params.id}.` },
+          { role: "assistant", content: isVideo
+            ? `Здравствуйте! Я Людмила Алексеевна. Продолжаем урок ${params.id}.`
+            : `Привет! Я Синтакс, твой ИИ-учитель. Продолжаем урок ${params.id}.` },
           ...data
         ]);
       }
     };
     loadChat();
-  }, [params.id]);
+  }, [params.id, isVideo]);
 
   useEffect(() => {
     chatEndRef.current?.scrollIntoView({ behavior: "smooth" });
@@ -207,10 +250,9 @@ export default function Lesson({ params }: { params: { id: string } }) {
         setResult(`Успех! ⭐⭐⭐ (+${lesson.points} IQ). Войдите, чтобы сохранить.`);
       }
     } else {
-      setResult(isPrompt
+      setResult(lesson.hint || (isPrompt
         ? "Ошибка: промпт не содержит всех обязательных блоков. Проверьте подсказки справа."
-        : "Ошибка: Условия задания не выполнены."
-      );
+        : "Ошибка: Условия задания не выполнены."));
     }
     setIsSaving(false);
   };
@@ -241,7 +283,8 @@ export default function Lesson({ params }: { params: { id: string } }) {
         headers: { "Content-Type": "application/json" },
         body: JSON.stringify({
           messages: newMessages.slice(1).map(m => ({ role: m.role, content: m.content })),
-          context: `Урок ${params.id}: ${lesson.title} (${isPrompt ? "тема — ИИ-агенты и системные промпты" : "тема — HTML"})`
+          context: `Урок ${params.id}: ${lesson.title}`,
+          teacher: isVideo ? "lyudmila" : "syntaxis"
         })
       });
       const data = await res.json();
@@ -262,11 +305,11 @@ export default function Lesson({ params }: { params: { id: string } }) {
       </nav>
 
       <div className="flex-1 max-w-[1600px] mx-auto w-full p-4 grid lg:grid-cols-12 gap-4">
-        <div className="lg:col-span-5 flex flex-col gap-4">
+        <div className={`flex flex-col gap-4 ${isVideo ? "lg:col-span-8" : "lg:col-span-5"}`}>
           <div className="glass-panel p-5">
             <div className="flex items-center gap-2 mb-1">
               <span className="text-xs px-2 py-0.5 rounded-full border border-cyan-400/40 text-cyan-300">
-                {isPrompt ? "ИИ-АГЕНТЫ" : "HTML"}
+                {isVideo ? "МАТЕМАТИКА · ВИДЕОУРОК" : isPrompt ? "ИИ-АГЕНТЫ" : "HTML"}
               </span>
             </div>
             <h2 className="text-lg font-bold mb-2 neon-text">Урок {params.id}: {lesson.title}</h2>
@@ -274,71 +317,120 @@ export default function Lesson({ params }: { params: { id: string } }) {
             <div className="mt-3 inline-block bg-indigo-50 text-indigo-700 font-bold px-3 py-1 rounded-lg text-xs">+{lesson.points} IQ</div>
           </div>
 
-          <div className="bg-slate-900 rounded-xl overflow-hidden flex-1 flex flex-col shadow-lg border border-slate-700 min-h-[300px]">
-            <div className="bg-slate-800 text-slate-400 text-xs px-4 py-2 font-mono">
-              {isPrompt ? "prompt.md" : "index.html"}
+          {isVideo ? (
+            <>
+              <div className="bg-slate-900 rounded-xl overflow-hidden shadow-lg border border-slate-700">
+                <video
+                  src={lesson.videoUrl}
+                  controls
+                  className="w-full"
+                  poster="/teachers/lyudmila.jpg"
+                />
+              </div>
+
+              {lesson.visuals && lesson.visuals.length > 0 && (
+                <div className="grid sm:grid-cols-3 gap-3">
+                  {lesson.visuals.map((src: string) => (
+                    <img
+                      key={src}
+                      src={src}
+                      alt="Схема к уроку"
+                      className="w-full rounded-xl border border-cyan-400/20 bg-slate-900/40"
+                    />
+                  ))}
+                </div>
+              )}
+            </>
+          ) : (
+            <div className="bg-slate-900 rounded-xl overflow-hidden flex-1 flex flex-col shadow-lg border border-slate-700 min-h-[300px]">
+              <div className="bg-slate-800 text-slate-400 text-xs px-4 py-2 font-mono">
+                {isPrompt ? "prompt.md" : "index.html"}
+              </div>
+              <div className="flex-1 relative">
+                <Editor
+                  height="100%"
+                  language={isPrompt ? "markdown" : "html"}
+                  theme="vs-dark"
+                  value={code}
+                  onChange={(v) => setCode(v || "")}
+                  options={{ minimap: { enabled: false }, fontSize: 14, padding: { top: 16 }, wordWrap: "on", automaticLayout: true }}
+                />
+              </div>
             </div>
-            <div className="flex-1 relative">
-              <Editor
-                height="100%"
-                language={isPrompt ? "markdown" : "html"}
-                theme="vs-dark"
+          )}
+
+          {isVideo && (
+            <div className="glass-panel p-5">
+              <label className="block text-sm font-bold text-cyan-300 mb-2">
+                Твой ответ на вопрос из видео
+              </label>
+              <input
                 value={code}
-                onChange={(v) => setCode(v || "")}
-                options={{ minimap: { enabled: false }, fontSize: 14, padding: { top: 16 }, wordWrap: "on", automaticLayout: true }}
+                onChange={(e) => setCode(e.target.value)}
+                placeholder="Напиши ответ"
+                className="w-full bg-slate-900/70 border border-slate-700 rounded-xl px-4 py-3 text-sm text-slate-100 focus:outline-none focus:border-cyan-400"
               />
             </div>
-          </div>
+          )}
 
           <div className="shrink-0">
             <button onClick={handleCheck} disabled={isSaving} className="cyber-btn w-full py-3 rounded-lg font-bold disabled:opacity-50">
-              {isPrompt ? "Проверить промпт" : "Проверить код"}
+              {isVideo ? "Проверить ответ" : isPrompt ? "Проверить промпт" : "Проверить код"}
             </button>
             {result && (
               <div className={`mt-3 p-3 rounded-lg font-bold text-center text-sm ${result.includes("Успех") ? "bg-green-100 text-green-700" : "bg-red-100 text-red-700"}`}>{result}</div>
             )}
+            {result.includes("Успех") && lesson.nextLesson && (
+              <Link
+                href={`/lessons/${lesson.nextLesson}`}
+                className="mt-3 block text-center px-4 py-3 rounded-xl font-bold bg-gradient-to-r from-indigo-600 to-cyan-500 hover:from-indigo-500 hover:to-cyan-400 transition"
+              >
+                Следующий урок →
+              </Link>
+            )}
           </div>
         </div>
 
-        <div className="lg:col-span-3 flex flex-col min-h-[300px]">
-          {isPrompt ? (
-            <div className="glass-panel p-4 flex flex-col h-full">
-              <div className="text-xs font-bold text-cyan-300 uppercase tracking-wider mb-2">Структура промпта</div>
-              <div className="space-y-2">
-                {parsePrompt(code).map((b) => (
-                  <div
-                    key={b.label}
-                    className={`p-2 rounded-lg border text-xs ${b.ok ? "border-green-400/40 bg-green-400/5" : "border-slate-700 bg-slate-900/40"}`}
-                  >
-                    <div className="flex justify-between mb-1">
-                      <span className="font-bold text-slate-200">{b.label}</span>
-                      <span className={b.ok ? "text-green-400" : "text-slate-500"}>{b.ok ? "✓" : "—"}</span>
+        {!isVideo && (
+          <div className="lg:col-span-3 flex flex-col min-h-[300px]">
+            {isPrompt ? (
+              <div className="glass-panel p-4 flex flex-col h-full">
+                <div className="text-xs font-bold text-cyan-300 uppercase tracking-wider mb-2">Структура промпта</div>
+                <div className="space-y-2">
+                  {parsePrompt(code).map((b) => (
+                    <div
+                      key={b.label}
+                      className={`p-2 rounded-lg border text-xs ${b.ok ? "border-green-400/40 bg-green-400/5" : "border-slate-700 bg-slate-900/40"}`}
+                    >
+                      <div className="flex justify-between mb-1">
+                        <span className="font-bold text-slate-200">{b.label}</span>
+                        <span className={b.ok ? "text-green-400" : "text-slate-500"}>{b.ok ? "✓" : "—"}</span>
+                      </div>
+                      <div className="text-slate-400 truncate">{b.value || "не заполнено"}</div>
                     </div>
-                    <div className="text-slate-400 truncate">{b.value || "не заполнено"}</div>
-                  </div>
-                ))}
+                  ))}
+                </div>
               </div>
-              <p className="text-[11px] text-slate-500 mt-3">
-                Промпт отправится ИИ-учителю как инструкция для агента.
-              </p>
-            </div>
-          ) : (
-            <div className="glass-panel p-4 flex flex-col h-full">
-              <div className="text-xs font-bold text-cyan-300 uppercase tracking-wider mb-2">Preview</div>
-              <iframe
-                title="preview"
-                className="w-full flex-1 border-0 bg-slate-50 rounded-lg"
-                srcDoc={`<style>body { font-family: system-ui; padding: 20px; }</style>${code}`}
-              />
-            </div>
-          )}
-        </div>
+            ) : (
+              <div className="glass-panel p-4 flex flex-col h-full">
+                <div className="text-xs font-bold text-cyan-300 uppercase tracking-wider mb-2">Preview</div>
+                <iframe
+                  title="preview"
+                  className="w-full flex-1 border-0 bg-slate-50 rounded-lg"
+                  srcDoc={`<style>body { font-family: system-ui; padding: 20px; }</style>${code}`}
+                />
+              </div>
+            )}
+          </div>
+        )}
 
         <div className="lg:col-span-4 glass-panel flex flex-col h-[calc(100vh-120px)] sticky top-4">
           <div className="p-4 border-b border-slate-100 flex items-center gap-3">
-            <div className="w-10 h-10 rounded-full bg-blue-100 flex items-center justify-center text-xl">👨‍💻</div>
+            <div className="w-10 h-10 rounded-full bg-blue-100 flex items-center justify-center text-xl">
+              {isVideo ? "👩‍🏫" : "👨‍💻"}
+            </div>
             <div>
-              <h3 className="font-bold neon-text">Синтакс</h3>
+              <h3 className="font-bold neon-text">{isVideo ? "Людмила Алексеевна" : "Синтакс"}</h3>
               <p className="text-xs text-green-400 font-medium">● Онлайн</p>
             </div>
           </div>
@@ -357,7 +449,7 @@ export default function Lesson({ params }: { params: { id: string } }) {
                 </div>
               </div>
             ))}
-            {isTyping && <div className="text-slate-400 text-sm animate-pulse">Синтакс печатает...</div>}
+            {isTyping && <div className="text-slate-400 text-sm animate-pulse">{isVideo ? "Людмила Алексеевна" : "Синтакс"} печатает...</div>}
             <div ref={chatEndRef} />
           </div>
 
