@@ -8,6 +8,9 @@ export async function POST(req: Request) {
     const openai = new OpenAI({
       apiKey: process.env.GITHUB_AI_TOKEN,
       baseURL: process.env.GITHUB_AI_URL,
+      defaultHeaders: {
+        "cf-aig-authorization": `Bearer ${process.env.CLOUDFLARE_AIG_TOKEN}`,
+      },
     });
 
     const { messages, context, teacher } = await req.json();
