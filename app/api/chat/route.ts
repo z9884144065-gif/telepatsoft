@@ -30,7 +30,7 @@ export async function POST(req: Request) {
     }
 
     const response = await openai.chat.completions.create({
-      model: "openai/gpt-5.4-nano",
+      model: "openai",
       messages: [{ role: "system", content: systemPrompt }, ...messages],
     });
 
