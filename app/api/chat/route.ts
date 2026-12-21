@@ -6,10 +6,8 @@ export const dynamic = "force-dynamic";
 export async function POST(req: Request) {
   try {
     const openai = new OpenAI({
-      // В Layero в переменной GITHUB_AI_TOKEN должен лежать ваш бесплатный ключ Pollinations (sk_...)
       apiKey: process.env.GITHUB_AI_TOKEN,
-      // Base URL для OpenAI-совместимого API Pollinations
-      baseURL: process.env.GITHUB_AI_URL || "https://gen.pollinations.ai/v1",
+      baseURL: process.env.GITHUB_AI_URL,
     });
 
     const { messages, context, teacher } = await req.json();
@@ -32,8 +30,7 @@ export async function POST(req: Request) {
     }
 
     const response = await openai.chat.completions.create({
-      // Рабочая модель из каталога Pollinations
-      model: "openai/gpt-5.4-nano",
+      model: "@cf/openai/gpt-oss-20b",
       messages: [{ role: "system", content: systemPrompt }, ...messages],
     });
 
