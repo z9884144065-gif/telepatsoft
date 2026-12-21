@@ -6,11 +6,8 @@ export const dynamic = "force-dynamic";
 export async function POST(req: Request) {
   try {
     const openai = new OpenAI({
-      apiKey: process.env.GITHUB_AI_TOKEN,
-      baseURL: process.env.GITHUB_AI_URL,
-      defaultHeaders: {
-        "cf-aig-authorization": `Bearer ${process.env.CLOUDFLARE_AIG_TOKEN}`,
-      },
+      apiKey: process.env.GITHUB_AI_TOKEN || "pollinations",
+      baseURL: process.env.GITHUB_AI_URL || "https://gen.pollinations.ai/v1",
     });
 
     const { messages, context, teacher } = await req.json();
@@ -33,7 +30,7 @@ export async function POST(req: Request) {
     }
 
     const response = await openai.chat.completions.create({
-      model: "openai/gpt-oss-120b",
+      model: "openai/gpt-5.4-nano",
       messages: [{ role: "system", content: systemPrompt }, ...messages],
     });
 
