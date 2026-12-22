@@ -4,7 +4,7 @@ import Link from "next/link";
 import { supabase } from "../../lib/supabase";
 import Editor from "@monaco-editor/react";
 import ReactMarkdown from "react-markdown";
-import MathBoard from "../../components/MathBoard";
+import MathBoard from "../../../components/MathBoard";
 
 const lessonsData: Record<string, any> = {
   "1": {
