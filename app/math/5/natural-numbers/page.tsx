@@ -2,7 +2,7 @@
 
 import { useEffect, useMemo, useState } from "react";
 import Link from "next/link";
-import { supabase } from "../../../lib/supabase";
+import { supabase } from "../../../../lib/supabase";
 import ThemeToggle from "../../../../components/ThemeToggle";
 import {
   allItems,
@@ -109,6 +109,7 @@ export default function NaturalNumbersModulePage() {
         .from("user_progress")
         .select("lesson_id")
         .eq("user_id", user.id);
+
       const set = new Set<string>();
       (data || []).forEach((row: any) => {
         if (typeof row.lesson_id === "string" && row.lesson_id.startsWith("m5nn-")) {
@@ -136,10 +137,12 @@ export default function NaturalNumbersModulePage() {
       data: { user },
     } = await supabase.auth.getUser();
     if (!user) return;
+
     await supabase.from("user_progress").upsert(
       { user_id: user.id, lesson_id: id, completed: true, score: 0 },
       { onConflict: "user_id, lesson_id" }
     );
+
     setCompleted((prev) => {
       const next = new Set(prev);
       next.add(id);
@@ -154,6 +157,11 @@ export default function NaturalNumbersModulePage() {
     markCompleted(set.id);
   };
 
+  const currentCard =
+    activeSet && activeSet.cards.length > 0
+      ? activeSet.cards[Math.min(cardIndex, activeSet.cards.length - 1)]
+      : null;
+
   return (
     <div className="min-h-screen text-slate-100">
       <nav className="glass-panel m-3 p-4 flex flex-wrap justify-between items-center gap-4">
@@ -161,8 +169,12 @@ export default function NaturalNumbersModulePage() {
           <span className="neon-text">IQ</span>Academ
         </Link>
         <div className="flex items-center gap-5 text-sm text-slate-300">
-          <Link href="/learn" className="hover:text-cyan-300 transition">Учиться</Link>
-          <Link href="/dashboard" className="hover:text-cyan-300 transition">Кабинет</Link>
+          <Link href="/learn" className="hover:text-cyan-300 transition">
+            Учиться
+          </Link>
+          <Link href="/dashboard" className="hover:text-cyan-300 transition">
+            Кабинет
+          </Link>
           <ThemeToggle />
         </div>
       </nav>
@@ -188,7 +200,9 @@ export default function NaturalNumbersModulePage() {
             <div className="h-2 bg-slate-800 rounded-full overflow-hidden mb-5">
               <div
                 className="h-full bg-gradient-to-r from-indigo-600 to-cyan-500"
-                style={{ width: `${(earned / moduleInfo.totalPoints) * 100}%` }}
+                style={{
+                  width: `${(earned / moduleInfo.totalPoints) * 100}%`,
+                }}
               />
             </div>
 
@@ -198,10 +212,7 @@ export default function NaturalNumbersModulePage() {
               <div>🃏 {moduleInfo.cardSetsCount} наборов карточек</div>
             </div>
 
-            <Link
-              href="/learn"
-              className="text-sm text-cyan-300 hover:underline"
-            >
+            <Link href="/learn" className="text-sm text-cyan-300 hover:underline">
               ← Вернуться к предмету
             </Link>
           </div>
@@ -228,4 +239,155 @@ export default function NaturalNumbersModulePage() {
                   : "text-slate-300 hover:text-cyan-300"
               }`}
             >
-              🧪 Трена
+              🧪 Тренажёры
+            </button>
+            <button
+              onClick={() => setTab("cards")}
+              className={`px-5 py-2.5 rounded-xl text-sm font-bold transition ${
+                tab === "cards"
+                  ? "bg-gradient-to-r from-indigo-600 to-cyan-500 text-white"
+                  : "text-slate-300 hover:text-cyan-300"
+              }`}
+            >
+              🃏 Карточки
+            </button>
+          </div>
+
+          {tab === "lessons" && (
+            <div className="space-y-8">
+              {chapters.map((chapter) => {
+                const doneInChapter = chapter.lessons.filter((l) =>
+                  completed.has(l.id)
+                ).length;
+                return (
+                  <div key={chapter.id} className="glass-panel p-6">
+                    <div className="flex items-center gap-3 mb-4">
+                      <div className="w-10 h-10 rounded-xl bg-slate-800 border border-cyan-400/30 flex items-center justify-center font-extrabold text-cyan-300">
+                        {chapter.number}
+                      </div>
+                      <div>
+                        <div className="text-xs uppercase tracking-widest text-slate-400">
+                          Глава {chapter.number}
+                        </div>
+                        <h2 className="text-lg font-bold text-slate-100">
+                          {chapter.title}
+                        </h2>
+                      </div>
+                      <div className="ml-auto text-xs text-slate-400">
+                        {doneInChapter} / {chapter.lessons.length}
+                      </div>
+                    </div>
+
+                    <div className="space-y-2">
+                      {chapter.lessons.map((lesson, idx) => {
+                        const isNext =
+                          lesson.id === firstIncompleteId && idx === 0;
+                        return (
+                          <ItemRow
+                            key={lesson.id}
+                            item={lesson}
+                            chapterSlug={chapter.slug}
+                            done={completed.has(lesson.id)}
+                            highlight={isNext}
+                          />
+                        );
+                      })}
+                    </div>
+                  </div>
+                );
+              })}
+            </div>
+          )}
+
+          {tab === "tests" && (
+            <div className="space-y-8">
+              {chapters.map((chapter) => (
+                <div key={chapter.id} className="glass-panel p-6">
+                  <div className="flex items-center gap-3 mb-4">
+                    <div className="w-10 h-10 rounded-xl bg-slate-800 border border-cyan-400/30 flex items-center justify-center font-extrabold text-cyan-300">
+                      {chapter.number}
+                    </div>
+                    <h2 className="text-lg font-bold text-slate-100">
+                      {chapter.title}
+                    </h2>
+                  </div>
+
+                  <div className="space-y-2">
+                    {chapter.tests.map((test) => (
+                      <ItemRow
+                        key={test.id}
+                        item={test}
+                        chapterSlug={chapter.slug}
+                        done={completed.has(test.id)}
+                        highlight={false}
+                      />
+                    ))}
+                  </div>
+                </div>
+              ))}
+            </div>
+          )}
+
+          {tab === "cards" && (
+            <CardsView completed={completed} onOpenSet={handleOpenSet} />
+          )}
+        </section>
+      </main>
+
+      {/* Модалка просмотра карточек */}
+      {activeSet && currentCard && (
+        <div className="fixed inset-0 bg-black/70 backdrop-blur-sm flex items-center justify-center p-4 z-50">
+          <div className="glass-panel max-w-md w-full p-8 text-center">
+            <div className="flex justify-between items-center mb-6">
+              <div className="text-sm font-bold text-cyan-300">
+                {activeSet.title}
+              </div>
+              <button
+                onClick={() => setActiveSet(null)}
+                className="text-slate-400 hover:text-white text-xl"
+              >
+                ✕
+              </button>
+            </div>
+
+            <button
+              onClick={() => setFlipped((v) => !v)}
+              className="w-full min-h-[200px] rounded-2xl border border-cyan-400/30 bg-slate-900/60 p-6 flex items-center justify-center text-2xl font-extrabold text-slate-100 hover:border-cyan-400 transition"
+            >
+              {flipped ? currentCard.back : currentCard.front}
+            </button>
+
+            <div className="mt-4 text-xs text-slate-400">
+              Нажми на карточку, чтобы перевернуть
+            </div>
+
+            <div className="flex justify-between mt-6">
+              <button
+                onClick={() => {
+                  setCardIndex((i) => Math.max(0, i - 1));
+                  setFlipped(false);
+                }}
+                disabled={cardIndex === 0}
+                className="cyber-btn px-4 py-2 rounded-xl font-bold disabled:opacity-40"
+              >
+                ← Назад
+              </button>
+              <button
+                onClick={() => {
+                  setCardIndex((i) =>
+                    Math.min(activeSet.cards.length - 1, i + 1)
+                  );
+                  setFlipped(false);
+                }}
+                disabled={cardIndex >= activeSet.cards.length - 1}
+                className="cyber-btn px-4 py-2 rounded-xl font-bold disabled:opacity-40"
+              >
+                Вперёд →
+              </button>
+            </div>
+          </div>
+        </div>
+      )}
+    </div>
+  );
+}
