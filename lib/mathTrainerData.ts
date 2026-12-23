@@ -42,3 +42,4 @@ export type Step =
   | ChoiceStep
   | PaintStep
   | FillStep;
+ 
