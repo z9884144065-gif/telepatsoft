@@ -26,27 +26,30 @@ const coursesCatalog = [
   {
     id: "1",
     title: "HTML с нуля: первый заголовок",
-    teacher: "Синтакс",
+    teacher: "Евгений Анатольевич",
     role: "ИИ-учитель программирования",
-    description: "Создай свой первый HTML-тег h1 и увидь результат в живом превью.",
+    description:
+      "Создай свой первый HTML-тег h1 и увидь результат в живом превью.",
     available: true,
     href: "/lessons/1",
   },
   {
     id: "math",
-    title: "Базовая математика: с нуля до уверенного счёта",
-    teacher: "Пифагор",
+    title: "Математика: дроби с Людмилой Алексеевной",
+    teacher: "Людмила Алексеевна",
     role: "ИИ-учитель математики",
-    description: "Арифметика, дроби, уравнения и логика — шаг за шагом с подсказками ИИ.",
-    available: false,
-    href: "/courses",
+    description:
+      "Первый видеоурок — что такое дроби, числитель и знаменатель. Наглядные схемы и разбор сравнения дробей.",
+    available: true,
+    href: "/lessons/7",
   },
   {
     id: "physics",
     title: "Физика: законы природы вокруг нас",
     teacher: "Эйнштейн",
     role: "ИИ-учитель физики",
-    description: "Механика, энергия, электричество и опыты с живыми объяснениями.",
+    description:
+      "Механика, энергия, электричество и опыты с живыми объяснениями.",
     available: false,
     href: "/courses",
   },
@@ -123,11 +126,13 @@ export default function Dashboard() {
     }
 
     if (user) {
-      await supabase.from("donations").insert({
-        user_id: user.id,
-        amount,
-        message: newDonation.message,
-      });
+      try {
+        await supabase.from("donations").insert({
+          user_id: user.id,
+          amount,
+          message: newDonation.message,
+        });
+      } catch {}
     }
 
     setCustomAmount("");
@@ -158,6 +163,7 @@ export default function Dashboard() {
             <Link href="/" className="hover:text-cyan-300 transition">Главная</Link>
             <Link href="/courses" className="hover:text-cyan-300 transition">Курсы</Link>
             <Link href="/dashboard" className="text-cyan-300">Кабинет</Link>
+            <Link href="/trainer/math" className="hover:text-cyan-300 transition">Тренажёр</Link>
             <Link href="/conference" className="hover:text-cyan-300 transition">Конференция</Link>
             <Link href="/admin" className="hover:text-cyan-300 transition">Админка</Link>
           </div>
@@ -182,7 +188,7 @@ export default function Dashboard() {
             Кабинет <span className="neon-text">ученика</span>
           </h1>
           <p className="text-slate-400 max-w-2xl">
-            Здесь хранятся ваши курсы, прогресс IQ, марафоны и история поддержки проекта.
+            Здесь хранятся ваши курсы, прогресс IQ, тренажёры, марафоны и история поддержки проекта.
           </p>
         </div>
 
@@ -201,7 +207,7 @@ export default function Dashboard() {
 
               <div className="flex flex-wrap gap-2">
                 <span className="px-3 py-1 rounded-full text-xs border border-cyan-400/30 bg-slate-900/60">
-                  {progress.length} КУРСОВ
+                  {progress.length} УРОКОВ
                 </span>
                 <span className="px-3 py-1 rounded-full text-xs border border-cyan-400/30 bg-slate-900/60 text-cyan-300">
                   {totalIq} IQ
@@ -231,7 +237,7 @@ export default function Dashboard() {
                     : "glass-panel border-cyan-400/20 text-slate-300 hover:text-cyan-300"
                 }`}
               >
-                ⚡ Марафоны
+                ⚡ Марафоны и тренажёры
               </button>
               <button
                 onClick={() => setActiveTab("donations")}
@@ -264,7 +270,11 @@ export default function Dashboard() {
                           (completedLessonIds.includes("3") ||
                             completedLessonIds.includes("4") ||
                             completedLessonIds.includes("5") ||
-                            completedLessonIds.includes("6")));
+                            completedLessonIds.includes("6"))) ||
+                        (course.id === "math" &&
+                          (completedLessonIds.includes("7") ||
+                            completedLessonIds.includes("8") ||
+                            completedLessonIds.includes("9")));
 
                       return (
                         <div
@@ -301,6 +311,25 @@ export default function Dashboard() {
                   </div>
                 </div>
 
+                {/* Быстрый вход в тренажёр */}
+                <div>
+                  <h2 className="text-lg font-bold mb-3 text-cyan-300">Быстрая практика</h2>
+                  <div className="p-4 rounded-xl border border-cyan-400/20 bg-slate-900/40 flex flex-col sm:flex-row justify-between items-start sm:items-center gap-4">
+                    <div>
+                      <div className="font-bold text-slate-100">Тренажёр: Дроби</div>
+                      <div className="text-xs text-slate-400 mt-1">
+                        5 вопросов на понимание числителя, знаменателя и сравнения дробей.
+                      </div>
+                    </div>
+                    <Link
+                      href="/trainer/math"
+                      className="shrink-0 px-4 py-2 rounded-xl text-sm font-bold bg-gradient-to-r from-indigo-600 to-cyan-500 hover:from-indigo-500 hover:to-cyan-400 transition"
+                    >
+                      Пройти тренажёр
+                    </Link>
+                  </div>
+                </div>
+
                 {progress.length > 0 && (
                   <div>
                     <h2 className="text-lg font-bold mb-3 text-cyan-300">Ваш прогресс</h2>
@@ -322,23 +351,39 @@ export default function Dashboard() {
 
             {activeTab === "marathons" && (
               <div className="glass-panel p-6 space-y-4">
-                <h2 className="text-xl font-bold neon-text">Марафоны IQAcadem</h2>
+                <h2 className="text-xl font-bold neon-text">Марафоны и тренажёры</h2>
                 <p className="text-sm text-slate-400">
-                  Короткие челленджи на несколько дней. Выполняйте задания и заходите в живую конференцию.
+                  Короткие челленджи, практика и живые конференции. Выполняйте задания и получайте дополнительные IQ.
                 </p>
+
+                {/* Тренажёр (шаг 3) */}
+                <div className="p-4 rounded-xl border border-cyan-400/20 bg-slate-900/40 flex flex-col sm:flex-row justify-between items-start sm:items-center gap-4">
+                  <div>
+                    <div className="font-bold">Тренажёр: Дроби</div>
+                    <div className="text-xs text-slate-400 mt-1">
+                      5 вопросов на понимание числителя, знаменателя и сравнения дробей.
+                    </div>
+                  </div>
+                  <Link
+                    href="/trainer/math"
+                    className="shrink-0 px-4 py-2 rounded-xl text-sm font-bold bg-gradient-to-r from-indigo-600 to-cyan-500"
+                  >
+                    Пройти
+                  </Link>
+                </div>
 
                 <div className="p-4 rounded-xl border border-cyan-400/20 bg-slate-900/40 flex flex-col sm:flex-row justify-between items-start sm:items-center gap-4">
                   <div>
                     <div className="font-bold">Марафон «Семь дней математики»</div>
                     <div className="text-xs text-slate-400 mt-1">
-                      Идёт сейчас · эксперт Ирина Новакова · чат участников и ИИ-помощники.
+                      7 дней по 60–90 минут + бесплатная подготовка из 3 задач.
                     </div>
                   </div>
                   <Link
-                    href="/conference"
+                    href="/marathons/math-7"
                     className="shrink-0 px-4 py-2 rounded-xl text-sm font-bold bg-gradient-to-r from-indigo-600 to-cyan-500"
                   >
-                    Войти в конференцию
+                    Открыть
                   </Link>
                 </div>
 
@@ -346,7 +391,7 @@ export default function Dashboard() {
                   <div>
                     <div className="font-bold">7 дней HTML: от тега до страницы</div>
                     <div className="text-xs text-slate-400 mt-1">
-                      Ежедневно по одному короткому заданию с ИИ-учителем Синтаксом.
+                      Ежедневно по одному короткому заданию с ИИ-учителем Евгением Анатольевичем.
                     </div>
                   </div>
                   <Link
@@ -369,6 +414,21 @@ export default function Dashboard() {
                     className="shrink-0 px-4 py-2 rounded-xl text-sm font-bold bg-gradient-to-r from-indigo-600 to-cyan-500"
                   >
                     Начать
+                  </Link>
+                </div>
+
+                <div className="p-4 rounded-xl border border-purple-400/20 bg-slate-900/40 flex flex-col sm:flex-row justify-between items-start sm:items-center gap-4">
+                  <div>
+                    <div className="font-bold">Живая конференция</div>
+                    <div className="text-xs text-slate-400 mt-1">
+                      Чат участников, программа встречи и ИИ-помощники в реальном времени.
+                    </div>
+                  </div>
+                  <Link
+                    href="/conference"
+                    className="shrink-0 px-4 py-2 rounded-xl text-sm font-bold bg-gradient-to-r from-indigo-600 to-cyan-500"
+                  >
+                    Войти
                   </Link>
                 </div>
               </div>
