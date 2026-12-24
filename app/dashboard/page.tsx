@@ -1,3 +1,4 @@
+
 "use client";
 
 import { useEffect, useState } from "react";
@@ -12,57 +13,84 @@ type Donation = {
   date: string;
 };
 
-const coursesCatalog = [
+type Course = {
+  id: string;
+  title: string;
+  teacher: string;
+  role: string;
+  description: string;
+  available: boolean;
+  href: string;
+  category: string;
+};
+
+const coursesCatalog: Course[] = [
   {
     id: "ai-agents",
-    title: "ИИ-агенты с нуля: системный промпт",
+    title: "ИИ-агенты с нуля",
     teacher: "Синтакс",
     role: "ИИ-учитель по ИИ-агентам",
     description:
-      "Бесплатный вводный курс из 4 уроков: роль, цель, инструменты, память и ограничения агента.",
+      "Роль, цель, инструменты, память и ограничения интеллектуального агента.",
     available: true,
     href: "/lessons/3",
+    category: "Искусственный интеллект",
   },
   {
-    id: "1",
-    title: "HTML с нуля: первый заголовок",
+    id: "html",
+    title: "HTML с нуля",
     teacher: "Евгений Анатольевич",
     role: "ИИ-учитель программирования",
     description:
-      "Создай свой первый HTML-тег h1 и увидь результат в живом превью.",
+      "Первые HTML-теги, заголовки и параграфы. Создай свою первую страницу.",
     available: true,
     href: "/lessons/1",
+    category: "Программирование",
   },
   {
     id: "math",
-    title: "Математика: дроби с Людмилой Алексеевной",
+    title: "Математика: дроби",
     teacher: "Людмила Алексеевна",
     role: "ИИ-учитель математики",
     description:
-      "Первый видеоурок — что такое дроби, числитель и знаменатель. Наглядные схемы и разбор сравнения дробей.",
+      "Доли, числитель, знаменатель и сравнение обыкновенных дробей.",
     available: true,
     href: "/lessons/7",
+    category: "Математика",
   },
   {
     id: "physics",
-    title: "Физика: законы природы вокруг нас",
+    title: "Физика: законы природы",
     teacher: "Эйнштейн",
     role: "ИИ-учитель физики",
     description:
-      "Механика, энергия, электричество и опыты с живыми объяснениями.",
+      "Механика, энергия, электричество и физические эксперименты.",
     available: false,
     href: "/courses",
+    category: "Физика",
   },
+];
+
+const navigation = [
+  { href: "/", label: "Главная" },
+  { href: "/courses", label: "Курсы" },
+  { href: "/learn", label: "Тренажёры" },
+  { href: "/conference", label: "Конференция" },
 ];
 
 export default function Dashboard() {
   const [user, setUser] = useState<any>(null);
   const [loading, setLoading] = useState(true);
-  const [activeTab, setActiveTab] = useState<"courses" | "marathons" | "donations">("courses");
+
+  const [activeTab, setActiveTab] = useState<
+    "courses" | "marathons" | "donations"
+  >("courses");
+
   const [progress, setProgress] = useState<any[]>([]);
   const [totalIq, setTotalIq] = useState(0);
+
   const [donations, setDonations] = useState<Donation[]>([]);
-  const [selectedAmount, setSelectedAmount] = useState<number>(300);
+  const [selectedAmount, setSelectedAmount] = useState(300);
   const [customAmount, setCustomAmount] = useState("");
   const [donationMessage, setDonationMessage] = useState("");
   const [donationThanks, setDonationThanks] = useState("");
@@ -70,34 +98,71 @@ export default function Dashboard() {
   const router = useRouter();
 
   useEffect(() => {
+    let cancelled = false;
+
     const init = async () => {
-      const { data: { session } } = await supabase.auth.getSession();
-      if (!session) {
-        router.push("/login");
-        return;
-      }
-      const currentUser = session.user;
-      setUser(currentUser);
-
-      const { data: progressData } = await supabase
-        .from("user_progress")
-        .select("*")
-        .order("updated_at", { ascending: false });
-
-      if (progressData) {
-        setProgress(progressData);
-        const iq = progressData.reduce((sum, item) => sum + Number(item.score || 0), 0);
-        setTotalIq(iq);
-      }
-
       try {
-        const saved = localStorage.getItem(`iqacadem_donations_${currentUser.id}`);
-        if (saved) setDonations(JSON.parse(saved));
-      } catch {}
+        const {
+          data: { session },
+        } = await supabase.auth.getSession();
 
-      setLoading(false);
+        if (!session) {
+          router.push("/login");
+          return;
+        }
+
+        const currentUser = session.user;
+
+        if (cancelled) return;
+        setUser(currentUser);
+
+        const { data: progressData, error: progressError } =
+          await supabase
+            .from("user_progress")
+            .select("*")
+            .eq("user_id", currentUser.id)
+            .order("updated_at", { ascending: false });
+
+        if (progressError) {
+          console.error("Ошибка загрузки прогресса:", progressError);
+        }
+
+        if (!cancelled && progressData) {
+          setProgress(progressData);
+
+          const iq = progressData.reduce(
+            (sum, item) => sum + Number(item.score || 0),
+            0
+          );
+
+          setTotalIq(iq);
+        }
+
+        try {
+          const saved = localStorage.getItem(
+            `iqacadem_donations_${currentUser.id}`
+          );
+
+          if (!cancelled && saved) {
+            setDonations(JSON.parse(saved));
+          }
+        } catch (error) {
+          console.error("Ошибка чтения истории донатов:", error);
+        }
+      } catch (error) {
+        console.error("Ошибка загрузки кабинета:", error);
+      } finally {
+        if (!cancelled) {
+          setLoading(false);
+        }
+      }
     };
+
     init();
+
+    return () => {
+      cancelled = true;
+    };
   }, [router]);
 
   const handleLogout = async () => {
@@ -106,39 +171,58 @@ export default function Dashboard() {
   };
 
   const handleDonate = async () => {
-    const amount = customAmount ? Number(customAmount) : selectedAmount;
-    if (!amount || amount <= 0) return;
+    const amount = customAmount
+      ? Number(customAmount)
+      : selectedAmount;
+
+    if (!Number.isFinite(amount) || amount <= 0) {
+      return;
+    }
 
     const newDonation: Donation = {
       id: Date.now().toString(),
       amount,
-      message: donationMessage.trim() || "Поддержка проекта IQAcadem",
+      message:
+        donationMessage.trim() || "Поддержка проекта IQAcadem",
       date: new Date().toLocaleString("ru-RU"),
     };
 
     const updated = [newDonation, ...donations];
+
     setDonations(updated);
 
     if (user) {
       try {
-        localStorage.setItem(`iqacadem_donations_${user.id}`, JSON.stringify(updated));
-      } catch {}
-    }
+        localStorage.setItem(
+          `iqacadem_donations_${user.id}`,
+          JSON.stringify(updated)
+        );
+      } catch (error) {
+        console.error("Ошибка сохранения доната:", error);
+      }
 
-    if (user) {
       try {
-        await supabase.from("donations").insert({
+        const { error } = await supabase.from("donations").insert({
           user_id: user.id,
           amount,
           message: newDonation.message,
         });
-      } catch {}
+
+        if (error) {
+          console.error("Ошибка записи доната в Supabase:", error);
+        }
+      } catch (error) {
+        console.error("Ошибка отправки доната:", error);
+      }
     }
 
     setCustomAmount("");
     setDonationMessage("");
     setDonationThanks(`Спасибо! Донат на ${amount} ₽ учтён.`);
-    setTimeout(() => setDonationThanks(""), 4000);
+
+    window.setTimeout(() => {
+      setDonationThanks("");
+    }, 4000);
   };
 
   if (loading) {
@@ -149,33 +233,70 @@ export default function Dashboard() {
     );
   }
 
-  const totalDonated = donations.reduce((sum, d) => sum + d.amount, 0);
-  const completedLessonIds = progress.map((p) => String(p.lesson_id));
+  const totalDonated = donations.reduce(
+    (sum, donation) => sum + donation.amount,
+    0
+  );
+
+  const completedLessonIds = progress.map((item) =>
+    String(item.lesson_id)
+  );
+
+  const getCourseStarted = (courseId: string) => {
+    const lessonGroups: Record<string, string[]> = {
+      html: ["1", "2"],
+      "ai-agents": ["3", "4", "5", "6"],
+      math: ["7", "8", "9"],
+    };
+
+    return (lessonGroups[courseId] || []).some((id) =>
+      completedLessonIds.includes(id)
+    );
+  };
+
+  const studentName =
+    user?.user_metadata?.full_name ||
+    user?.user_metadata?.name ||
+    "Студент";
 
   return (
-    <div className="min-h-screen bg-transparent text-slate-100">
-      <nav className="glass-panel m-3 p-4 flex flex-wrap justify-between items-center gap-4">
-        <div className="flex items-center gap-6">
-          <Link href="/" className="text-2xl font-extrabold tracking-tight">
-            <span className="neon-text">IQ</span>Academ
+    <div className="min-h-screen text-slate-100">
+      {/* Навигация */}
+      <nav className="glass-panel m-3 p-4 rounded-2xl flex flex-wrap justify-between items-center gap-4">
+        <Link
+          href="/"
+          className="text-2xl font-extrabold tracking-tight"
+        >
+          <span className="neon-text">IQ</span>Academ
+        </Link>
+
+        <div className="hidden lg:flex items-center gap-5 text-sm font-medium text-slate-300">
+          {navigation.map((item) => (
+            <Link
+              key={item.href}
+              href={item.href}
+              className="hover:text-cyan-300 transition"
+            >
+              {item.label}
+            </Link>
+          ))}
+
+          <Link
+            href="/dashboard"
+            className="text-cyan-300"
+          >
+            Кабинет
           </Link>
-          <div className="hidden md:flex items-center gap-5 text-sm font-medium text-slate-300">
-            <Link href="/" className="hover:text-cyan-300 transition">Главная</Link>
-            <Link href="/courses" className="hover:text-cyan-300 transition">Курсы</Link>
-            <Link href="/dashboard" className="text-cyan-300">Кабинет</Link>
-            <Link href="/trainer/math" className="hover:text-cyan-300 transition">Тренажёр</Link>
-            <Link href="/conference" className="hover:text-cyan-300 transition">Конференция</Link>
-            <Link href="/admin" className="hover:text-cyan-300 transition">Админка</Link>
-          </div>
         </div>
 
         <div className="flex items-center gap-3">
           <span className="hidden sm:inline-block px-3 py-1 rounded-full text-xs border border-cyan-400/40 bg-cyan-400/10 text-cyan-300">
-            РОЛЬ: УЧЕНИК
+            УЧЕНИК
           </span>
+
           <button
             onClick={handleLogout}
-            className="px-4 py-2 rounded-xl text-sm font-bold bg-gradient-to-r from-indigo-600 to-cyan-500 hover:from-indigo-500 hover:to-cyan-400 transition shadow-lg shadow-cyan-500/20"
+            className="px-4 py-2 rounded-xl text-sm font-bold bg-gradient-to-r from-indigo-600 to-cyan-500 hover:opacity-90 transition"
           >
             Выйти
           </button>
@@ -183,297 +304,360 @@ export default function Dashboard() {
       </nav>
 
       <main className="max-w-7xl mx-auto px-4 md:px-8 py-6">
-        <div className="mb-8">
-          <h1 className="text-4xl md:text-5xl font-extrabold mb-2">
-            Кабинет <span className="neon-text">ученика</span>
-          </h1>
-          <p className="text-slate-400 max-w-2xl">
-            Здесь хранятся ваши курсы, прогресс IQ, тренажёры, марафоны и история поддержки проекта.
-          </p>
-        </div>
+        {/* Приветствие */}
+        <section className="relative overflow-hidden glass-panel rounded-3xl p-6 md:p-9 mb-7 border border-cyan-400/20">
+          <div className="absolute -right-20 -top-24 w-72 h-72 rounded-full bg-cyan-500/10 blur-3xl pointer-events-none" />
 
-        <div className="grid lg:grid-cols-12 gap-6">
-          <div className="lg:col-span-7 flex flex-col gap-6">
-            <div className="glass-panel p-6">
-              <div className="text-xs uppercase tracking-widest text-cyan-300/80 mb-2">
-                Кабинет ученика
-              </div>
-              <div className="text-3xl font-extrabold mb-1">
-                {user?.user_metadata?.full_name || "Студент"}
-              </div>
-              <p className="text-sm text-slate-400 mb-4">
-                {user?.email} · Роль: <span className="text-cyan-300">ученик</span>
-              </p>
-
-              <div className="flex flex-wrap gap-2">
-                <span className="px-3 py-1 rounded-full text-xs border border-cyan-400/30 bg-slate-900/60">
-                  {progress.length} УРОКОВ
-                </span>
-                <span className="px-3 py-1 rounded-full text-xs border border-cyan-400/30 bg-slate-900/60 text-cyan-300">
-                  {totalIq} IQ
-                </span>
-                <span className="px-3 py-1 rounded-full text-xs border border-purple-400/30 bg-slate-900/60">
-                  {donations.length} ДОНАТОВ
-                </span>
-              </div>
+          <div className="relative z-10">
+            <div className="text-xs uppercase tracking-[0.25em] text-cyan-300 mb-3">
+              ЛИЧНОЕ ПРОСТРАНСТВО IQ ACADEMY
             </div>
 
+            <h1 className="text-3xl md:text-5xl font-extrabold mb-3">
+              Привет, <span className="neon-text">{studentName}!</span>
+            </h1>
+
+            <p className="text-slate-400 max-w-2xl mb-6">
+              Продолжай обучение, развивай навыки и отслеживай
+              свои результаты. Твой следующий шаг начинается здесь.
+            </p>
+
+            <div className="flex flex-wrap gap-3">
+              <Link
+                href="/learn"
+                className="inline-flex items-center justify-center px-6 py-3 rounded-xl font-extrabold bg-gradient-to-r from-indigo-600 via-purple-600 to-cyan-500 hover:opacity-90 transition shadow-lg shadow-cyan-500/20"
+              >
+                Открыть каталог обучения →
+              </Link>
+
+              <Link
+                href="/courses"
+                className="inline-flex items-center justify-center px-6 py-3 rounded-xl font-bold border border-cyan-400/30 bg-slate-900/50 hover:bg-cyan-400/10 transition"
+              >
+                Все курсы
+              </Link>
+            </div>
+          </div>
+        </section>
+
+        {/* Показатели */}
+        <section className="grid grid-cols-1 sm:grid-cols-3 gap-4 mb-8">
+          <div className="glass-panel rounded-2xl p-5 border border-cyan-400/20">
+            <div className="text-xs uppercase tracking-wider text-slate-400 mb-2">
+              Пройдено уроков
+            </div>
+            <div className="text-3xl font-extrabold text-cyan-300">
+              {progress.length}
+            </div>
+            <div className="text-xs text-slate-500 mt-1">
+              Записи в истории обучения
+            </div>
+          </div>
+
+          <div className="glass-panel rounded-2xl p-5 border border-purple-400/20">
+            <div className="text-xs uppercase tracking-wider text-slate-400 mb-2">
+              Набрано IQ
+            </div>
+            <div className="text-3xl font-extrabold text-purple-300">
+              {totalIq}
+            </div>
+            <div className="text-xs text-slate-500 mt-1">
+              Сумма баллов за уроки
+            </div>
+          </div>
+
+          <div className="glass-panel rounded-2xl p-5 border border-cyan-400/20">
+            <div className="text-xs uppercase tracking-wider text-slate-400 mb-2">
+              Поддержка проекта
+            </div>
+            <div className="text-3xl font-extrabold text-cyan-300">
+              {donations.length}
+            </div>
+            <div className="text-xs text-slate-500 mt-1">
+              Донатов на {totalDonated} ₽
+            </div>
+          </div>
+        </section>
+
+        {/* Основная область */}
+        <div className="grid lg:grid-cols-12 gap-6">
+          <div className="lg:col-span-8 flex flex-col gap-6">
+            {/* Переключение разделов */}
             <div className="flex flex-wrap gap-3">
               <button
                 onClick={() => setActiveTab("courses")}
-                className={`px-5 py-2.5 rounded-xl font-bold text-sm transition border ${
+                className={`px-5 py-3 rounded-xl font-bold text-sm border transition ${
                   activeTab === "courses"
-                    ? "bg-gradient-to-r from-indigo-600 to-cyan-500 border-transparent shadow-lg shadow-cyan-500/25"
-                    : "glass-panel border-cyan-400/20 text-slate-300 hover:text-cyan-300"
+                    ? "bg-gradient-to-r from-indigo-600 to-cyan-500 border-transparent"
+                    : "glass-panel border-cyan-400/20 text-slate-300"
                 }`}
               >
-                📖 Мои курсы
+                📚 Моё обучение
               </button>
+
               <button
                 onClick={() => setActiveTab("marathons")}
-                className={`px-5 py-2.5 rounded-xl font-bold text-sm transition border ${
+                className={`px-5 py-3 rounded-xl font-bold text-sm border transition ${
                   activeTab === "marathons"
-                    ? "bg-gradient-to-r from-indigo-600 to-cyan-500 border-transparent shadow-lg shadow-cyan-500/25"
-                    : "glass-panel border-cyan-400/20 text-slate-300 hover:text-cyan-300"
+                    ? "bg-gradient-to-r from-indigo-600 to-cyan-500 border-transparent"
+                    : "glass-panel border-cyan-400/20 text-slate-300"
                 }`}
               >
-                ⚡ Марафоны и тренажёры
+                ⚡ Марафоны
               </button>
+
               <button
                 onClick={() => setActiveTab("donations")}
-                className={`px-5 py-2.5 rounded-xl font-bold text-sm transition border ${
+                className={`px-5 py-3 rounded-xl font-bold text-sm border transition ${
                   activeTab === "donations"
-                    ? "bg-gradient-to-r from-indigo-600 to-cyan-500 border-transparent shadow-lg shadow-cyan-500/25"
-                    : "glass-panel border-cyan-400/20 text-slate-300 hover:text-cyan-300"
+                    ? "bg-gradient-to-r from-indigo-600 to-cyan-500 border-transparent"
+                    : "glass-panel border-cyan-400/20 text-slate-300"
                 }`}
               >
-                ♥ История донатов
+                ♥ Донаты
               </button>
             </div>
 
+            {/* Курсы */}
             {activeTab === "courses" && (
-              <div className="glass-panel p-6 space-y-6">
-                {progress.length === 0 && (
-                  <p className="text-slate-400 text-sm">
-                    Пока вы не выполнили ни одного урока. Выберите курс ниже и начните обучение.
+              <section className="glass-panel rounded-2xl p-5 md:p-6 space-y-5">
+                <div>
+                  <h2 className="text-2xl font-extrabold neon-text mb-2">
+                    Мои курсы
+                  </h2>
+                  <p className="text-sm text-slate-400">
+                    Выбирай направление и продолжай обучение.
                   </p>
-                )}
+                </div>
 
-                <div>
-                  <h2 className="text-xl font-bold mb-4 neon-text">Доступные курсы</h2>
-                  <div className="space-y-3">
-                    {coursesCatalog.map((course) => {
-                      const isStarted =
-                        (course.id === "1" &&
-                          (completedLessonIds.includes("1") || completedLessonIds.includes("2"))) ||
-                        (course.id === "ai-agents" &&
-                          (completedLessonIds.includes("3") ||
-                            completedLessonIds.includes("4") ||
-                            completedLessonIds.includes("5") ||
-                            completedLessonIds.includes("6"))) ||
-                        (course.id === "math" &&
-                          (completedLessonIds.includes("7") ||
-                            completedLessonIds.includes("8") ||
-                            completedLessonIds.includes("9")));
+                <div className="grid sm:grid-cols-2 gap-4">
+                  {coursesCatalog.map((course) => {
+                    const started = getCourseStarted(course.id);
 
-                      return (
-                        <div
-                          key={course.id}
-                          className="flex flex-col sm:flex-row sm:items-center justify-between gap-4 p-4 rounded-xl border border-cyan-400/15 bg-slate-900/40"
-                        >
-                          <div>
-                            <div className="font-bold text-base text-slate-100">
-                              {course.title}
-                            </div>
-                            <div className="text-xs text-slate-400 mt-1">
-                              {course.teacher} · {course.role}
-                            </div>
-                            <p className="text-xs text-slate-400 mt-2 max-w-xl">
-                              {course.description}
-                            </p>
-                          </div>
-
-                          {course.available ? (
-                            <Link
-                              href={course.href}
-                              className="shrink-0 text-center px-4 py-2 rounded-xl text-sm font-bold bg-gradient-to-r from-indigo-600 to-cyan-500 hover:from-indigo-500 hover:to-cyan-400 transition"
-                            >
-                              {isStarted ? "Продолжить" : "Начать"}
-                            </Link>
-                          ) : (
-                            <span className="shrink-0 text-center px-4 py-2 rounded-xl text-xs font-bold border border-slate-700 text-slate-400">
-                              Скоро
-                            </span>
-                          )}
+                    return (
+                      <article
+                        key={course.id}
+                        className="rounded-2xl border border-cyan-400/15 bg-slate-900/50 p-5 flex flex-col"
+                      >
+                        <div className="text-xs text-cyan-300 mb-3">
+                          {course.category}
                         </div>
-                      );
-                    })}
-                  </div>
+
+                        <h3 className="font-extrabold text-lg mb-2">
+                          {course.title}
+                        </h3>
+
+                        <div className="text-xs text-slate-400 mb-3">
+                          {course.teacher}
+                        </div>
+
+                        <p className="text-sm text-slate-400 mb-5 flex-1">
+                          {course.description}
+                        </p>
+
+                        {course.available ? (
+                          <Link
+                            href={course.href}
+                            className="block text-center px-4 py-3 rounded-xl font-bold text-sm bg-gradient-to-r from-indigo-600 to-cyan-500 hover:opacity-90 transition"
+                          >
+                            {started ? "Продолжить обучение →" : "Начать курс →"}
+                          </Link>
+                        ) : (
+                          <div className="text-center px-4 py-3 rounded-xl border border-slate-700 text-slate-500 text-sm">
+                            Скоро
+                          </div>
+                        )}
+                      </article>
+                    );
+                  })}
                 </div>
 
-                {/* Быстрый вход в тренажёр */}
-                <div>
-                  <h2 className="text-lg font-bold mb-3 text-cyan-300">Быстрая практика</h2>
-                  <div className="p-4 rounded-xl border border-cyan-400/20 bg-slate-900/40 flex flex-col sm:flex-row justify-between items-start sm:items-center gap-4">
-                    <div>
-                      <div className="font-bold text-slate-100">Тренажёр: Дроби</div>
-                      <div className="text-xs text-slate-400 mt-1">
-                        5 вопросов на понимание числителя, знаменателя и сравнения дробей.
-                      </div>
-                    </div>
-                    <Link
-                      href="/trainer/math"
-                      className="shrink-0 px-4 py-2 rounded-xl text-sm font-bold bg-gradient-to-r from-indigo-600 to-cyan-500 hover:from-indigo-500 hover:to-cyan-400 transition"
-                    >
-                      Пройти тренажёр
-                    </Link>
-                  </div>
-                </div>
+                <Link
+                  href="/learn"
+                  className="block text-center p-4 rounded-xl border border-cyan-400/30 bg-cyan-400/5 text-cyan-300 font-bold hover:bg-cyan-400/10 transition"
+                >
+                  Смотреть все тренажёры и учебные модули →
+                </Link>
 
                 {progress.length > 0 && (
-                  <div>
-                    <h2 className="text-lg font-bold mb-3 text-cyan-300">Ваш прогресс</h2>
+                  <div className="pt-4 border-t border-slate-800">
+                    <h3 className="font-bold text-lg mb-3">
+                      Последние записи обучения
+                    </h3>
+
                     <div className="space-y-2">
-                      {progress.map((item) => (
+                      {progress.slice(0, 8).map((item) => (
                         <div
                           key={item.id}
-                          className="flex justify-between items-center p-3 rounded-lg border border-cyan-400/15 bg-slate-900/50 text-sm"
+                          className="flex justify-between items-center gap-3 p-3 rounded-xl border border-cyan-400/10 bg-slate-900/40 text-sm"
                         >
-                          <span>Урок {item.lesson_id}: пройден</span>
-                          <span className="font-bold text-green-400">+{item.score} IQ</span>
+                          <span className="text-slate-300">
+                            Урок {item.lesson_id}
+                          </span>
+                          <span className="font-bold text-green-400 whitespace-nowrap">
+                            +{Number(item.score || 0)} IQ
+                          </span>
                         </div>
                       ))}
                     </div>
                   </div>
                 )}
-              </div>
+
+                {progress.length === 0 && (
+                  <div className="text-center py-5 text-slate-400 text-sm">
+                    Здесь появится история твоего обучения.
+                    Выбери первый курс и начни заниматься!
+                  </div>
+                )}
+              </section>
             )}
 
+            {/* Марафоны */}
             {activeTab === "marathons" && (
-              <div className="glass-panel p-6 space-y-4">
-                <h2 className="text-xl font-bold neon-text">Марафоны и тренажёры</h2>
-                <p className="text-sm text-slate-400">
-                  Короткие челленджи, практика и живые конференции. Выполняйте задания и получайте дополнительные IQ.
-                </p>
+              <section className="glass-panel rounded-2xl p-5 md:p-6 space-y-4">
+                <div>
+                  <h2 className="text-2xl font-extrabold neon-text mb-2">
+                    Марафоны и практика
+                  </h2>
+                  <p className="text-sm text-slate-400">
+                    Дополнительные задания, интенсивы и совместное обучение.
+                  </p>
+                </div>
 
-                {/* Тренажёр (шаг 3) */}
-                <div className="p-4 rounded-xl border border-cyan-400/20 bg-slate-900/40 flex flex-col sm:flex-row justify-between items-start sm:items-center gap-4">
-                  <div>
-                    <div className="font-bold">Тренажёр: Дроби</div>
-                    <div className="text-xs text-slate-400 mt-1">
-                      5 вопросов на понимание числителя, знаменателя и сравнения дробей.
-                    </div>
-                  </div>
+                <div className="rounded-2xl border border-cyan-400/20 bg-slate-900/50 p-5">
+                  <h3 className="font-bold text-lg mb-2">
+                    Математические тренажёры
+                  </h3>
+                  <p className="text-sm text-slate-400 mb-4">
+                    Дроби, натуральные числа и интерактивные упражнения.
+                  </p>
                   <Link
-                    href="/trainer/math"
-                    className="shrink-0 px-4 py-2 rounded-xl text-sm font-bold bg-gradient-to-r from-indigo-600 to-cyan-500"
+                    href="/learn"
+                    className="inline-block px-5 py-3 rounded-xl font-bold text-sm bg-gradient-to-r from-indigo-600 to-cyan-500"
                   >
-                    Пройти
+                    Выбрать тренажёр →
                   </Link>
                 </div>
 
-                <div className="p-4 rounded-xl border border-cyan-400/20 bg-slate-900/40 flex flex-col sm:flex-row justify-between items-start sm:items-center gap-4">
-                  <div>
-                    <div className="font-bold">Марафон «Семь дней математики»</div>
-                    <div className="text-xs text-slate-400 mt-1">
-                      7 дней по 60–90 минут + бесплатная подготовка из 3 задач.
-                    </div>
-                  </div>
+                <div className="rounded-2xl border border-cyan-400/20 bg-slate-900/50 p-5">
+                  <h3 className="font-bold text-lg mb-2">
+                    Марафон «Семь дней математики»
+                  </h3>
+                  <p className="text-sm text-slate-400 mb-4">
+                    Семь дней практики и подготовки по математике.
+                  </p>
                   <Link
                     href="/marathons/math-7"
-                    className="shrink-0 px-4 py-2 rounded-xl text-sm font-bold bg-gradient-to-r from-indigo-600 to-cyan-500"
+                    className="inline-block px-5 py-3 rounded-xl font-bold text-sm bg-gradient-to-r from-indigo-600 to-cyan-500"
                   >
-                    Открыть
+                    Открыть марафон →
                   </Link>
                 </div>
 
-                <div className="p-4 rounded-xl border border-cyan-400/20 bg-slate-900/40 flex flex-col sm:flex-row justify-between items-start sm:items-center gap-4">
-                  <div>
-                    <div className="font-bold">7 дней HTML: от тега до страницы</div>
-                    <div className="text-xs text-slate-400 mt-1">
-                      Ежедневно по одному короткому заданию с ИИ-учителем Евгением Анатольевичем.
-                    </div>
-                  </div>
+                <div className="rounded-2xl border border-cyan-400/20 bg-slate-900/50 p-5">
+                  <h3 className="font-bold text-lg mb-2">
+                    HTML: от тега до страницы
+                  </h3>
+                  <p className="text-sm text-slate-400 mb-4">
+                    Практика с ИИ-учителем Евгением Анатольевичем.
+                  </p>
                   <Link
                     href="/lessons/1"
-                    className="shrink-0 px-4 py-2 rounded-xl text-sm font-bold bg-gradient-to-r from-indigo-600 to-cyan-500"
+                    className="inline-block px-5 py-3 rounded-xl font-bold text-sm bg-gradient-to-r from-indigo-600 to-cyan-500"
                   >
-                    Начать
+                    Начать →
                   </Link>
                 </div>
 
-                <div className="p-4 rounded-xl border border-cyan-400/20 bg-slate-900/40 flex flex-col sm:flex-row justify-between items-start sm:items-center gap-4">
-                  <div>
-                    <div className="font-bold">4 дня ИИ-агентов: от роли до ограничений</div>
-                    <div className="text-xs text-slate-400 mt-1">
-                      Бесплатный вводный марафон: собираем системный промпт агента по шагам.
-                    </div>
-                  </div>
+                <div className="rounded-2xl border border-cyan-400/20 bg-slate-900/50 p-5">
+                  <h3 className="font-bold text-lg mb-2">
+                    ИИ-агенты за четыре дня
+                  </h3>
+                  <p className="text-sm text-slate-400 mb-4">
+                    Собери системный промпт интеллектуального агента.
+                  </p>
                   <Link
                     href="/lessons/3"
-                    className="shrink-0 px-4 py-2 rounded-xl text-sm font-bold bg-gradient-to-r from-indigo-600 to-cyan-500"
+                    className="inline-block px-5 py-3 rounded-xl font-bold text-sm bg-gradient-to-r from-indigo-600 to-cyan-500"
                   >
-                    Начать
+                    Начать →
                   </Link>
                 </div>
 
-                <div className="p-4 rounded-xl border border-purple-400/20 bg-slate-900/40 flex flex-col sm:flex-row justify-between items-start sm:items-center gap-4">
-                  <div>
-                    <div className="font-bold">Живая конференция</div>
-                    <div className="text-xs text-slate-400 mt-1">
-                      Чат участников, программа встречи и ИИ-помощники в реальном времени.
-                    </div>
-                  </div>
+                <div className="rounded-2xl border border-purple-400/20 bg-slate-900/50 p-5">
+                  <h3 className="font-bold text-lg mb-2">
+                    Живая конференция
+                  </h3>
+                  <p className="text-sm text-slate-400 mb-4">
+                    Общение участников, программа встречи и ИИ-помощники.
+                  </p>
                   <Link
                     href="/conference"
-                    className="shrink-0 px-4 py-2 rounded-xl text-sm font-bold bg-gradient-to-r from-indigo-600 to-cyan-500"
+                    className="inline-block px-5 py-3 rounded-xl font-bold text-sm bg-gradient-to-r from-indigo-600 to-cyan-500"
                   >
-                    Войти
+                    Войти →
                   </Link>
                 </div>
-              </div>
+              </section>
             )}
 
+            {/* Донаты */}
             {activeTab === "donations" && (
-              <div className="glass-panel p-6 space-y-4">
-                <h2 className="text-xl font-bold neon-text">История донатов</h2>
+              <section className="glass-panel rounded-2xl p-5 md:p-6">
+                <h2 className="text-2xl font-extrabold neon-text mb-4">
+                  История поддержки проекта
+                </h2>
+
                 {donations.length === 0 ? (
                   <p className="text-sm text-slate-400">
-                    Вы пока не поддерживали проект. Это можно сделать в панели справа.
+                    Пока здесь нет записей. Спасибо, что поддерживаешь развитие IQ Academy!
                   </p>
                 ) : (
                   <div className="space-y-3">
-                    {donations.map((d) => (
+                    {donations.map((donation) => (
                       <div
-                        key={d.id}
+                        key={donation.id}
                         className="p-4 rounded-xl border border-cyan-400/15 bg-slate-900/40 flex justify-between gap-4"
                       >
                         <div>
-                          <div className="font-bold text-cyan-300">{d.amount} ₽</div>
-                          <div className="text-xs text-slate-400 mt-1">{d.message}</div>
+                          <div className="font-bold text-cyan-300">
+                            {donation.amount} ₽
+                          </div>
+                          <div className="text-xs text-slate-400 mt-1">
+                            {donation.message}
+                          </div>
                         </div>
-                        <div className="text-xs text-slate-500 whitespace-nowrap">{d.date}</div>
+
+                        <div className="text-xs text-slate-500 whitespace-nowrap">
+                          {donation.date}
+                        </div>
                       </div>
                     ))}
                   </div>
                 )}
-              </div>
+              </section>
             )}
           </div>
 
-          <div className="lg:col-span-5">
-            <div className="glass-panel p-6 sticky top-4">
-              <div className="flex items-center justify-between mb-3">
-                <h2 className="text-2xl font-bold">Поддержать</h2>
-                <span className="px-2.5 py-1 rounded-full text-[11px] border border-cyan-400/40 text-cyan-300">
-                  ПРИМЕР СУММ
-                </span>
-              </div>
-              <p className="text-xs text-slate-400 mb-5">
-                Донаты помогают оплачивать серверы, ИИ-модели и разработку новых уроков.
-              </p>
+          {/* Правая колонка */}
+          <aside className="lg:col-span-4">
+            <div className="glass-panel rounded-2xl p-5 md:p-6 lg:sticky lg:top-4 space-y-5">
+              <div>
+                <div className="text-xs uppercase tracking-widest text-cyan-300 mb-2">
+                  ПОДДЕРЖКА
+                </div>
 
-              <div className="flex flex-wrap gap-2 mb-4">
+                <h2 className="text-2xl font-extrabold mb-2">
+                  Развиваем IQ Academy вместе
+                </h2>
+
+                <p className="text-sm text-slate-400">
+                  Поддержка помогает оплачивать серверы, ИИ-модели
+                  и создавать новые образовательные материалы.
+                </p>
+              </div>
+
+              <div className="flex flex-wrap gap-2">
                 {[100, 300, 500, 1000].map((amount) => (
                   <button
                     key={amount}
@@ -493,49 +677,67 @@ export default function Dashboard() {
                 ))}
               </div>
 
-              <label className="block text-xs uppercase tracking-wider text-slate-400 mb-1">
-                Своя сумма, ₽
-              </label>
-              <input
-                type="number"
-                min={1}
-                value={customAmount}
-                onChange={(e) => setCustomAmount(e.target.value)}
-                placeholder="например, 250"
-                className="w-full mb-4 bg-slate-900/60 border border-slate-700 rounded-xl px-4 py-3 text-sm text-slate-100 focus:outline-none focus:border-cyan-400"
-              />
+              <div>
+                <label className="block text-xs text-slate-400 mb-2">
+                  Своя сумма, ₽
+                </label>
 
-              <label className="block text-xs uppercase tracking-wider text-slate-400 mb-1">
-                Сообщение
-              </label>
-              <textarea
-                rows={3}
-                value={donationMessage}
-                onChange={(e) => setDonationMessage(e.target.value)}
-                placeholder="Слова поддержки проекту..."
-                className="w-full mb-4 bg-slate-900/60 border border-slate-700 rounded-xl px-4 py-3 text-sm text-slate-100 focus:outline-none focus:border-cyan-400 resize-none"
-              />
+                <input
+                  type="number"
+                  min={1}
+                  value={customAmount}
+                  onChange={(event) =>
+                    setCustomAmount(event.target.value)
+                  }
+                  placeholder="Например, 250"
+                  className="w-full bg-slate-900/60 border border-slate-700 rounded-xl px-4 py-3 text-sm text-slate-100 focus:outline-none focus:border-cyan-400"
+                />
+              </div>
+
+              <div>
+                <label className="block text-xs text-slate-400 mb-2">
+                  Сообщение
+                </label>
+
+                <textarea
+                  rows={3}
+                  value={donationMessage}
+                  onChange={(event) =>
+                    setDonationMessage(event.target.value)
+                  }
+                  placeholder="Слова поддержки проекту..."
+                  className="w-full bg-slate-900/60 border border-slate-700 rounded-xl px-4 py-3 text-sm text-slate-100 focus:outline-none focus:border-cyan-400 resize-none"
+                />
+              </div>
 
               <button
                 onClick={handleDonate}
-                className="w-full py-3 rounded-xl font-extrabold bg-gradient-to-r from-indigo-600 via-purple-500 to-cyan-400 hover:opacity-95 transition shadow-lg shadow-cyan-500/25"
+                className="w-full py-3 rounded-xl font-extrabold bg-gradient-to-r from-indigo-600 via-purple-500 to-cyan-400 hover:opacity-95 transition shadow-lg shadow-cyan-500/20"
               >
-                ♥ Поддержать
+                ♥ Поддержать проект
               </button>
 
               {donationThanks && (
-                <div className="mt-4 p-3 rounded-xl bg-green-500/10 border border-green-400/30 text-green-300 text-sm text-center">
+                <div className="p-3 rounded-xl bg-green-500/10 border border-green-400/30 text-green-300 text-sm text-center">
                   {donationThanks}
                 </div>
               )}
 
-              <div className="mt-5 pt-4 border-t border-slate-800 text-xs text-slate-400 flex justify-between">
-                <span>Всего поддержано:</span>
-                <span className="font-bold text-cyan-300">{totalDonated} ₽</span>
+              <div className="pt-4 border-t border-slate-800 flex justify-between text-sm">
+                <span className="text-slate-400">
+                  Всего поддержано:
+                </span>
+                <span className="font-bold text-cyan-300">
+                  {totalDonated} ₽
+                </span>
               </div>
             </div>
-          </div>
+          </aside>
         </div>
+
+        <footer className="text-center text-xs text-slate-500 py-8">
+          IQ Academy · Пространство знаний и развития
+        </footer>
       </main>
     </div>
   );
