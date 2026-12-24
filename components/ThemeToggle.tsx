@@ -4,40 +4,40 @@
 import { useEffect, useState } from "react";
 
 export default function ThemeToggle() {
-  const [isDark, setIsDark] = useState(true);
+  const [theme, setTheme] = useState<"dark" | "light">("dark");
 
   useEffect(() => {
     const savedTheme = localStorage.getItem("theme");
-    const dark = savedTheme !== "light";
+    const initialTheme = savedTheme === "light" ? "light" : "dark";
 
-    document.documentElement.classList.toggle("dark", dark);
-    setIsDark(dark);
+    setTheme(initialTheme);
+    document.documentElement.classList.toggle(
+      "dark",
+      initialTheme === "dark"
+    );
   }, []);
 
   function toggleTheme() {
-    const newTheme = !isDark;
+    const nextTheme = theme === "dark" ? "light" : "dark";
 
-    setIsDark(newTheme);
+    setTheme(nextTheme);
 
     document.documentElement.classList.toggle(
       "dark",
-      newTheme
+      nextTheme === "dark"
     );
 
-    localStorage.setItem(
-      "theme",
-      newTheme ? "dark" : "light"
-    );
+    localStorage.setItem("theme", nextTheme);
   }
 
   return (
     <button
       type="button"
       onClick={toggleTheme}
-      className="rounded-xl border border-cyan-400/30 px-4 py-2 text-sm text-cyan-300 hover:bg-cyan-400/10 transition"
+      aria-label="Переключить тему оформления"
+      className="rounded-xl border border-cyan-400/40 bg-slate-900/90 px-4 py-2 text-sm font-semibold text-cyan-300 shadow-lg backdrop-blur transition hover:scale-105 hover:bg-slate-800"
     >
-      {isDark ? "☀️ Светлая тема" : "🌙 Тёмная тема"}
+      {theme === "dark" ? "☀️ Светлая тема" : "🌙 Тёмная тема"}
     </button>
   );
 }
- 
