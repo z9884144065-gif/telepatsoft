@@ -1,4 +1,3 @@
-
 "use client";
 
 import { useState, useEffect, useRef } from "react";
@@ -19,6 +18,11 @@ type LessonData = {
   hint?: string;
   nextLesson?: string | null;
   check: (code: string) => boolean;
+};
+
+type ChatMessage = {
+  role: "user" | "assistant";
+  content: string;
 };
 
 const lessonsData: Record<string, LessonData> = {
@@ -76,6 +80,7 @@ const lessonsData: Record<string, LessonData> = {
     points: 1,
     check: (code) => {
       const c = code.toLowerCase();
+
       return (
         /ты\s*[-–—]\s*\S+/.test(c) &&
         c.includes("цель") &&
@@ -100,6 +105,7 @@ const lessonsData: Record<string, LessonData> = {
     points: 1,
     check: (code) => {
       const c = code.toLowerCase();
+
       return (
         c.includes("аналитик") &&
         c.includes("отзыв") &&
@@ -126,6 +132,7 @@ const lessonsData: Record<string, LessonData> = {
     points: 1,
     check: (code) => {
       const c = code.toLowerCase();
+
       return (
         c.includes("шаг 1") &&
         c.includes("шаг 2") &&
@@ -148,9 +155,11 @@ const lessonsData: Record<string, LessonData> = {
     points: 1,
     check: (code) => {
       const c = code.toLowerCase();
+
       return (
         c.includes("ограничен") &&
-        (c.includes("не выдумывай") || c.includes("не придумывай")) &&
+        (c.includes("не выдумывай") ||
+          c.includes("не придумывай")) &&
         c.includes("если") &&
         (c.includes("нет данных") || c.includes("данных нет"))
       );
@@ -217,8 +226,7 @@ const lessonsData: Record<string, LessonData> = {
   },
 };
 
-// Уроки разделены на отдельные направления.
-// Переход не перескакивает из одного курса в другой.
+// Маршруты обучения.
 const learningPaths = [
   {
     id: "html",
@@ -269,7 +277,11 @@ const getPath = (id: string) =>
 
 const LAST_LESSON_KEY = "iqacademy-last-lesson";
 
-export default function Lesson({ params }: { params: { id: string } }) {
+export default function Lesson({
+  params,
+}: {
+  params: { id: string };
+}) {
   const router = useRouter();
 
   const lessonId = params.id;
@@ -282,7 +294,7 @@ export default function Lesson({ params }: { params: { id: string } }) {
     lessonIndex > 0 ? path.lessons[lessonIndex - 1] : null;
 
   const nextLesson =
-    lessonIndex < path.lessons.length - 1
+    lessonIndex >= 0 && lessonIndex < path.lessons.length - 1
       ? path.lessons[lessonIndex + 1]
       : null;
 
@@ -298,9 +310,7 @@ export default function Lesson({ params }: { params: { id: string } }) {
 
   const videoRef = useRef<HTMLVideoElement>(null);
 
-  const [chatMessages, setChatMessages] = useState<
-    { role: string; content: string }[]
-  >([
+  const [chatMessages, setChatMessages] = useState<ChatMessage[]>([
     {
       role: "assistant",
       content: isVideo
@@ -315,12 +325,15 @@ export default function Lesson({ params }: { params: { id: string } }) {
 
   const draftKey = `iqacademy-draft-${lessonId}`;
 
-  // Запоминаем последний открытый урок и восстанавливаем черновик.
+  // Запоминаем последний урок и восстанавливаем черновик.
   useEffect(() => {
     localStorage.setItem(LAST_LESSON_KEY, lessonId);
 
     const savedDraft = localStorage.getItem(draftKey);
-    setCode(savedDraft !== null ? savedDraft : lesson.initialCode);
+
+    setCode(
+      savedDraft !== null ? savedDraft : lesson.initialCode
+    );
 
     setResult("");
   }, [lessonId, draftKey, lesson.initialCode]);
@@ -328,6 +341,7 @@ export default function Lesson({ params }: { params: { id: string } }) {
   // Сохраняем введённый код или ответ.
   useEffect(() => {
     if (!progressLoaded) return;
+
     localStorage.setItem(draftKey, code);
   }, [code, draftKey, progressLoaded]);
 
@@ -339,11 +353,12 @@ export default function Lesson({ params }: { params: { id: string } }) {
       try {
         const {
           data: { user },
+          error: userError,
         } = await supabase.auth.getUser();
 
         if (cancelled) return;
 
-        if (!user) {
+        if (userError || !user) {
           setUserId(null);
           setProgressLoaded(true);
           return;
@@ -365,11 +380,15 @@ export default function Lesson({ params }: { params: { id: string } }) {
           setCompletedIds(
             (data || []).map((item) => String(item.lesson_id))
           );
+
           setProgressLoaded(true);
         }
       } catch (error) {
         console.error("Ошибка загрузки пользователя:", error);
-        if (!cancelled) setProgressLoaded(true);
+
+        if (!cancelled) {
+          setProgressLoaded(true);
+        }
       }
     };
 
@@ -384,13 +403,25 @@ export default function Lesson({ params }: { params: { id: string } }) {
   useEffect(() => {
     let cancelled = false;
 
+    const greeting: ChatMessage = {
+      role: "assistant",
+      content: isVideo
+        ? `Здравствуйте! Я Людмила Алексеевна. Продолжаем урок ${lessonId}.`
+        : `Привет! Я Синтакс. Продолжаем урок ${lessonId}.`,
+    };
+
+    // При смене урока начинаем новый чат.
+    setChatMessages([greeting]);
+    setUserInput("");
+
     const loadChat = async () => {
       try {
         const {
           data: { user },
+          error: userError,
         } = await supabase.auth.getUser();
 
-        if (!user || cancelled) return;
+        if (userError || !user || cancelled) return;
 
         const { data, error } = await supabase
           .from("chat_messages")
@@ -405,15 +436,18 @@ export default function Lesson({ params }: { params: { id: string } }) {
         }
 
         if (data && data.length > 0 && !cancelled) {
-          setChatMessages([
-            {
-              role: "assistant",
-              content: isVideo
-                ? `Здравствуйте! Я Людмила Алексеевна. Продолжаем урок ${lessonId}.`
-                : `Привет! Я Синтакс. Продолжаем урок ${lessonId}.`,
-            },
-            ...data,
-          ]);
+          const validMessages = data
+            .filter(
+              (item): item is { role: string; content: string } =>
+                typeof item.content === "string" &&
+                (item.role === "user" || item.role === "assistant")
+            )
+            .map((item) => ({
+              role: item.role as ChatMessage["role"],
+              content: item.content,
+            }));
+
+          setChatMessages([greeting, ...validMessages]);
         }
       } catch (error) {
         console.error("Ошибка чата:", error);
@@ -428,7 +462,9 @@ export default function Lesson({ params }: { params: { id: string } }) {
   }, [lessonId, isVideo]);
 
   useEffect(() => {
-    chatEndRef.current?.scrollIntoView({ behavior: "smooth" });
+    chatEndRef.current?.scrollIntoView({
+      behavior: "smooth",
+    });
   }, [chatMessages, isTyping]);
 
   // Проверка задания и сохранение результата.
@@ -450,25 +486,32 @@ export default function Lesson({ params }: { params: { id: string } }) {
               ? "Проверь обязательные блоки своего промпта."
               : "Условия задания пока не выполнены. Попробуй ещё раз.")
         );
+
         return;
       }
 
       if (userId) {
-        const { error } = await supabase.from("user_progress").upsert(
-          {
-            user_id: userId,
-            lesson_id: lessonId,
-            completed: true,
-            score: lesson.points,
-          },
-          { onConflict: "user_id, lesson_id" }
-        );
+        const { error } = await supabase
+          .from("user_progress")
+          .upsert(
+            {
+              user_id: userId,
+              lesson_id: lessonId,
+              completed: true,
+              score: lesson.points,
+            },
+            {
+              onConflict: "user_id, lesson_id",
+            }
+          );
 
         if (error) {
           console.error("Ошибка сохранения прогресса:", error);
+
           setResult(
             "Ответ правильный, но не удалось сохранить прогресс. Попробуй ещё раз."
           );
+
           return;
         }
 
@@ -488,75 +531,158 @@ export default function Lesson({ params }: { params: { id: string } }) {
       }
     } catch (error) {
       console.error("Ошибка проверки:", error);
-      setResult("Произошла ошибка при проверке. Попробуй ещё раз.");
+
+      setResult(
+        "Произошла ошибка при проверке. Попробуй ещё раз."
+      );
     } finally {
       setIsSaving(false);
     }
   };
 
-  const saveMessage = async (role: string, content: string) => {
-    if (!userId) return;
+  // Сохраняем сообщение в историю конкретного пользователя.
+  const saveMessage = async (
+    role: ChatMessage["role"],
+    content: string,
+    ownerId?: string
+  ) => {
+    const currentUserId = ownerId || userId;
 
-    const { error } = await supabase.from("chat_messages").insert({
-      user_id: userId,
-      lesson_id: lessonId,
-      role,
-      content,
-    });
+    if (!currentUserId) return;
+
+    const { error } = await supabase
+      .from("chat_messages")
+      .insert({
+        user_id: currentUserId,
+        lesson_id: lessonId,
+        role,
+        content,
+      });
 
     if (error) {
       console.error("Ошибка сохранения сообщения:", error);
     }
   };
 
+  // Отправка сообщения ИИ-преподавателю.
   const sendMessage = async () => {
     if (!userInput.trim() || isTyping) return;
 
     const userText = userInput.trim();
-    const newMessages = [
+
+    if (userText.length > 6000) {
+      setChatMessages((previous) => [
+        ...previous,
+        {
+          role: "assistant",
+          content:
+            "Сообщение слишком длинное. Пожалуйста, сократи его до 6000 символов.",
+        },
+      ]);
+
+      return;
+    }
+
+    const newMessages: ChatMessage[] = [
       ...chatMessages,
-      { role: "user", content: userText },
+      {
+        role: "user",
+        content: userText,
+      },
     ];
 
     setChatMessages(newMessages);
     setUserInput("");
     setIsTyping(true);
 
-    await saveMessage("user", userText);
-
     try {
+      // Получаем актуальную сессию пользователя.
+      const {
+        data: { session },
+        error: sessionError,
+      } = await supabase.auth.getSession();
+
+      if (sessionError || !session?.access_token || !session.user) {
+        setChatMessages([
+          ...newMessages,
+          {
+            role: "assistant",
+            content:
+              "Для общения с ИИ-преподавателем необходимо войти в аккаунт. Войди и попробуй ещё раз.",
+          },
+        ]);
+
+        return;
+      }
+
+      const currentUserId = session.user.id;
+
+      // Сохраняем сообщение ученика.
+      await saveMessage("user", userText, currentUserId);
+
+      // Отправляем запрос защищённому API.
       const res = await fetch("/api/chat", {
         method: "POST",
-        headers: { "Content-Type": "application/json" },
+        headers: {
+          "Content-Type": "application/json",
+          Authorization: `Bearer ${session.access_token}`,
+        },
         body: JSON.stringify({
           messages: newMessages
             .slice(1)
-            .map((m) => ({ role: m.role, content: m.content })),
+            .map((message) => ({
+              role: message.role,
+              content: message.content,
+            })),
           context: `Урок ${lessonId}: ${lesson.title}`,
           teacher: isVideo ? "lyudmila" : "syntaxis",
         }),
       });
 
-      const data = await res.json();
+      const data = await res.json().catch(() => ({}));
 
-      const answer =
-        data.message || `Ошибка API: ${data.error || "неизвестно"}`;
+      if (!res.ok) {
+        throw new Error(
+          typeof data.error === "string"
+            ? data.error
+            : `Ошибка сервера (${res.status})`
+        );
+      }
 
-      setChatMessages([
-        ...newMessages,
-        { role: "assistant", content: answer },
-      ]);
+      if (
+        typeof data.message !== "string" ||
+        !data.message.trim()
+      ) {
+        throw new Error("Преподаватель вернул пустой ответ.");
+      }
 
-      await saveMessage("assistant", answer);
-    } catch (error) {
-      const message =
-        error instanceof Error ? error.message : "Неизвестная ошибка";
+      const answer = data.message;
 
       setChatMessages([
         ...newMessages,
         {
           role: "assistant",
-          content: `Системная ошибка: ${message}`,
+          content: answer,
+        },
+      ]);
+
+      // Сохраняем ответ преподавателя.
+      await saveMessage(
+        "assistant",
+        answer,
+        currentUserId
+      );
+    } catch (error) {
+      const message =
+        error instanceof Error
+          ? error.message
+          : "Неизвестная ошибка";
+
+      setChatMessages([
+        ...newMessages,
+        {
+          role: "assistant",
+          content: `Не удалось получить ответ: ${message}`,
         },
       ]);
     } finally {
@@ -579,7 +705,10 @@ export default function Lesson({ params }: { params: { id: string } }) {
   return (
     <div className="min-h-screen flex flex-col">
       <nav className="glass-panel m-3 p-4 flex justify-between items-center">
-        <Link href="/" className="text-xl font-extrabold neon-text">
+        <Link
+          href="/"
+          className="text-xl font-extrabold neon-text"
+        >
           IQAcadem
         </Link>
 
@@ -599,7 +728,10 @@ export default function Lesson({ params }: { params: { id: string } }) {
               <p className="text-xs text-cyan-300 font-bold uppercase">
                 Твой маршрут обучения
               </p>
-              <h2 className="text-lg font-bold">{path.title}</h2>
+
+              <h2 className="text-lg font-bold">
+                {path.title}
+              </h2>
             </div>
 
             <span className="text-sm text-slate-300">
@@ -610,18 +742,21 @@ export default function Lesson({ params }: { params: { id: string } }) {
           <div className="h-2 rounded-full bg-slate-800 overflow-hidden">
             <div
               className="h-full bg-gradient-to-r from-indigo-500 to-cyan-400 transition-all"
-              style={{ width: `${progressPercent}%` }}
+              style={{
+                width: `${progressPercent}%`,
+              }}
             />
           </div>
 
           <div className="flex flex-wrap gap-2 mt-4">
-            {path.lessons.map((id, index) => {
+            {path.lessons.map((id) => {
               const isCurrent = id === lessonId;
               const isCompleted = completedIds.includes(id);
 
               return (
                 <button
                   key={id}
+                  type="button"
                   onClick={() => goToLesson(id)}
                   className={`px-3 py-2 rounded-lg text-xs font-bold border transition ${
                     isCurrent
@@ -690,7 +825,10 @@ export default function Lesson({ params }: { params: { id: string } }) {
                 </div>
 
                 <div className="min-h-[420px]">
-                  <MathBoard videoRef={videoRef} lessonId={lessonId} />
+                  <MathBoard
+                    videoRef={videoRef}
+                    lessonId={lessonId}
+                  />
                 </div>
               </div>
             ) : (
@@ -707,9 +845,13 @@ export default function Lesson({ params }: { params: { id: string } }) {
                     value={code}
                     onChange={(value) => setCode(value || "")}
                     options={{
-                      minimap: { enabled: false },
+                      minimap: {
+                        enabled: false,
+                      },
                       fontSize: 14,
-                      padding: { top: 16 },
+                      padding: {
+                        top: 16,
+                      },
                       wordWrap: "on",
                       automaticLayout: true,
                     }}
@@ -726,7 +868,9 @@ export default function Lesson({ params }: { params: { id: string } }) {
 
                 <input
                   value={code}
-                  onChange={(event) => setCode(event.target.value)}
+                  onChange={(event) =>
+                    setCode(event.target.value)
+                  }
                   placeholder="Напиши ответ"
                   className="w-full bg-slate-900/70 border border-slate-700 rounded-xl px-4 py-3 text-sm text-slate-100 focus:outline-none focus:border-cyan-400"
                 />
@@ -735,6 +879,7 @@ export default function Lesson({ params }: { params: { id: string } }) {
 
             <section className="glass-panel p-4">
               <button
+                type="button"
                 onClick={handleCheck}
                 disabled={isSaving}
                 className="cyber-btn w-full py-3 rounded-lg font-bold disabled:opacity-50"
@@ -761,7 +906,7 @@ export default function Lesson({ params }: { params: { id: string } }) {
               )}
             </section>
 
-            {/* Навигация доступна независимо от правильности ответа */}
+            {/* Навигация между уроками */}
             <section className="glass-panel p-4">
               <div className="flex flex-col sm:flex-row gap-3">
                 {previousLesson ? (
@@ -821,9 +966,12 @@ export default function Lesson({ params }: { params: { id: string } }) {
                           <span className="font-bold text-slate-200">
                             {block.label}
                           </span>
+
                           <span
                             className={
-                              block.ok ? "text-green-400" : "text-slate-500"
+                              block.ok
+                                ? "text-green-400"
+                                : "text-slate-500"
                             }
                           >
                             {block.ok ? "✓" : "—"}
@@ -844,9 +992,26 @@ export default function Lesson({ params }: { params: { id: string } }) {
                   </div>
 
                   <iframe
-                    title="preview"
+                    title="Предпросмотр HTML"
                     className="w-full flex-1 border-0 bg-slate-50 rounded-lg min-h-[300px]"
-                    srcDoc={`<style>body { font-family: system-ui; padding: 20px; }</style>${code}`}
+                    sandbox=""
+                    srcDoc={`<!DOCTYPE html>
+<html lang="ru">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<style>
+body {
+  font-family: system-ui, sans-serif;
+  padding: 20px;
+  color: #1e293b;
+}
+</style>
+</head>
+<body>
+${code}
+</body>
+</html>`}
                   />
                 </div>
               )}
@@ -862,8 +1027,11 @@ export default function Lesson({ params }: { params: { id: string } }) {
 
               <div>
                 <h3 className="font-bold neon-text">
-                  {isVideo ? "Людмила Алексеевна" : "Синтакс"}
+                  {isVideo
+                    ? "Людмила Алексеевна"
+                    : "Синтакс"}
                 </h3>
+
                 <p className="text-xs text-green-400 font-medium">
                   ● Онлайн
                 </p>
@@ -873,7 +1041,7 @@ export default function Lesson({ params }: { params: { id: string } }) {
             <div className="flex-1 overflow-y-auto p-4 space-y-4">
               {chatMessages.map((message, index) => (
                 <div
-                  key={index}
+                  key={`${lessonId}-${index}`}
                   className={`flex ${
                     message.role === "user"
                       ? "justify-end"
@@ -902,7 +1070,9 @@ export default function Lesson({ params }: { params: { id: string } }) {
 
               {isTyping && (
                 <div className="text-slate-400 text-sm animate-pulse">
-                  {isVideo ? "Людмила Алексеевна" : "Синтакс"} печатает...
+                  {isVideo
+                    ? "Людмила Алексеевна"
+                    : "Синтакс"} печатает...
                 </div>
               )}
 
@@ -914,17 +1084,26 @@ export default function Lesson({ params }: { params: { id: string } }) {
                 <input
                   type="text"
                   value={userInput}
-                  onChange={(event) => setUserInput(event.target.value)}
-                  onKeyDown={(event) =>
-                    event.key === "Enter" && sendMessage()
+                  onChange={(event) =>
+                    setUserInput(event.target.value)
                   }
+                  onKeyDown={(event) => {
+                    if (event.key === "Enter") {
+                      event.preventDefault();
+                      sendMessage();
+                    }
+                  }}
                   placeholder="Задай вопрос учителю..."
-                  className="flex-1 bg-slate-50 border border-slate-200 rounded-lg px-3 py-2 text-sm focus:outline-none focus:ring-2 focus:ring-cyan-400"
+                  maxLength={6000}
+                  disabled={isTyping}
+                  className="flex-1 bg-slate-50 border border-slate-200 rounded-lg px-3 py-2 text-sm focus:outline-none focus:ring-2 focus:ring-cyan-400 disabled:opacity-60"
                 />
 
                 <button
+                  type="button"
                   onClick={sendMessage}
-                  disabled={isTyping}
+                  disabled={isTyping || !userInput.trim()}
+                  aria-label="Отправить сообщение"
                   className="cyber-btn px-4 py-2 rounded-lg font-bold disabled:opacity-50"
                 >
                   ➤
