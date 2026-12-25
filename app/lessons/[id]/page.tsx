@@ -1,3 +1,4 @@
+
 "use client";
 
 import { useState, useEffect, useRef } from "react";
@@ -33,9 +34,7 @@ const lessonsData: Record<string, LessonData> = {
 
 В HTML заголовок первого уровня создается с помощью тега <h1>.
 
-Он состоит из открывающего тега <h1>, самого текста и закрывающего тега </h1>. Обратите внимание на слэш / в закрывающем теге!
-
-Ваша задача: напишите код, чтобы на странице появился заголовок с текстом «Привет, мир!».`,
+Твоя задача: напиши код, чтобы на странице появился заголовок с текстом «Привет, мир!».`,
     initialCode: "<!-- Напишите ваш код ниже -->\n",
     points: 0.5,
     check: (code) =>
@@ -47,15 +46,11 @@ const lessonsData: Record<string, LessonData> = {
     type: "html",
     description: `В прошлом уроке мы сделали главный заголовок.
 
-Для подзаголовка второго уровня используется тег <h2>.
+Для подзаголовка используется тег <h2>, для обычного текста — <p>.
 
-Для обычного текста (параграфа) используется тег <p>.
-
-ВАЖНО: у каждого тега есть открывающий и закрывающий. Закрывающий тег обязательно должен содержать слэш /.
-
-Ваша задача:
-1. Создайте заголовок <h2> с текстом «Новости».
-2. Под ним создайте параграф <p> с текстом «Сегодня отличный день».`,
+Твоя задача:
+1. Создай заголовок <h2> с текстом «Новости».
+2. Под ним создай параграф <p> с текстом «Сегодня отличный день».`,
     initialCode: "<!-- Напишите ваш код ниже -->\n",
     points: 1,
     check: (code) =>
@@ -64,104 +59,123 @@ const lessonsData: Record<string, LessonData> = {
   },
 
   "3": {
-    title: "Кто такой ИИ-агент",
+    title: "Создаём роль своего ИИ-агента",
     type: "prompt",
-    description: `ИИ-агент — это не просто чат-бот. Это программа, которая сама понимает задачу, планирует шаги и использует инструменты.
+    description: `Поздравляем! Начинаем создавать твоего собственного ИИ-агента.
 
-Хороший системный промпт агента состоит из четырёх блоков:
+Первый этап — определить его роль.
 
-1. Роль — кто ты. Начинается со слов «Ты — ...».
-2. Цель — что агент должен сделать.
-3. Инструменты — чем он пользуется.
-4. Память — что он помнит между запросами.
+Роль отвечает на вопрос: КТО ТВОЙ АГЕНТ?
 
-Ваша задача: напишите системный промпт для агента-секретаря со всеми четырьмя блоками.`,
-    initialCode: "# Напишите системный промпт агента ниже\n",
+Например:
+«Ты — агент-секретарь».
+«Ты — виртуальный консультант».
+«Ты — помощник службы поддержки сайта».
+
+Пока нужно написать только роль. Цель, формат ответа, инструменты и память будут на следующих уроках.`,
+    initialCode: "",
     points: 1,
+    hint: "Напиши, кем является твой агент. Например: Ты — агент-секретарь.",
     check: (code) => {
-      const c = code.toLowerCase();
-
-      return (
-        /ты\s*[-–—]\s*\S+/.test(c) &&
-        c.includes("цель") &&
-        c.includes("инструмент") &&
-        c.includes("память")
-      );
+      const value = code.trim().replace(/\s+/g, " ");
+      return /^ты\s*[-–—]\s*\S.{2,}$/i.test(value);
     },
   },
 
   "4": {
-    title: "Роль, цель и формат ответа",
+    title: "Цель и формат ответа агента",
     type: "prompt",
-    description: `Агент должен не только знать, что делать, но и в каком виде выдать результат.
+    description: `Отлично! Роль твоего агента определена.
 
-Ваша задача: напишите промпт для агента-аналитика отзывов.
+Теперь научим его понимать, что нужно делать и как общаться с людьми.
 
-Он обязательно должен содержать:
-• роль: строка, начинающаяся с «Ты — аналитик отзывов»
-• строку «Цель:» с описанием задачи
-• строку «Формат ответа:» и требование вывести ровно 3 пункта.`,
-    initialCode: "# Напишите промпт агента-аналитика ниже\n",
+БЛОК 1. ЦЕЛЬ
+
+Что должен делать агент?
+
+Например:
+— отвечать посетителям сайта;
+— рассказывать об услугах и стоимости;
+— помогать клиентам записываться;
+— отвечать на вопросы.
+
+БЛОК 2. ФОРМАТ ОТВЕТА
+
+Как агент должен общаться?
+
+Например:
+— вежливо и доброжелательно;
+— понятно и без сложных слов;
+— короткими сообщениями;
+— приветствовать посетителя и задавать уточняющие вопросы.
+
+Заполни оба поля. Пиши своими словами.`,
+    initialCode: "Цель: \n\nФормат ответа: ",
     points: 1,
+    hint: "Заполни оба поля: «Цель:» и «Формат ответа:». В каждом поле напиши осмысленный ответ.",
     check: (code) => {
-      const c = code.toLowerCase();
+      const goal =
+        code.match(/цель\s*:\s*([^\n]+)/i)?.[1]?.trim() || "";
+      const format =
+        code.match(/формат ответа\s*:\s*([^\n]+)/i)?.[1]?.trim() || "";
 
-      return (
-        c.includes("аналитик") &&
-        c.includes("отзыв") &&
-        c.includes("цель") &&
-        c.includes("формат") &&
-        /\b3\b/.test(c)
-      );
+      return goal.length >= 8 && format.length >= 8;
     },
   },
 
   "5": {
-    title: "Инструменты и шаги",
+    title: "Инструменты и действия агента",
     type: "prompt",
-    description: `Агент работает по шагам и вызывает инструменты. Опишем его план.
+    description: `Теперь научим агента выполнять полезные действия.
 
-Ваша задача: опишите план работы агента из трёх шагов.
+Представим, что твой агент-секретарь работает на сайте.
 
-Используйте строки:
-«Шаг 1:»
-«Шаг 2:»
-«Шаг 3:»
-и добавьте строку «Инструменты:».`,
-    initialCode: "# Опишите шаги и инструменты агента ниже\n",
+Он может:
+— искать информацию об услугах;
+— проверять расписание;
+— передавать заявку оператору;
+— помогать оформить запись.
+
+Опиши три последовательных шага работы агента и укажи инструменты, которыми он пользуется.`,
+    initialCode: "Шаг 1: \nШаг 2: \nШаг 3: \nИнструменты: ",
     points: 1,
+    hint: "Добавь три шага и опиши инструменты агента.",
     check: (code) => {
       const c = code.toLowerCase();
-
       return (
         c.includes("шаг 1") &&
         c.includes("шаг 2") &&
         c.includes("шаг 3") &&
-        c.includes("инструмент")
+        c.includes("инструмент") &&
+        code.trim().length >= 40
       );
     },
   },
 
   "6": {
-    title: "Память и ограничения",
+    title: "Память и ограничения агента",
     type: "prompt",
-    description: `Агенты могут ошибаться и выдумывать факты. Чтобы этого избежать, в промпт добавляют ограничения.
+    description: `Последний этап создания основы агента — память и правила безопасности.
 
-Ваша задача: добавьте в промпт блок «Ограничения:» с двумя правилами:
+ПАМЯТЬ:
+Что агент должен помнить? Например, историю обращений, имя клиента и его предпочтения.
 
-1. «не выдумывай факты»
-2. «если данных нет — скажи об этом».`,
-    initialCode: "# Добавьте блок ограничений и памяти ниже\n",
+ОГРАНИЧЕНИЯ:
+— не выдумывать факты;
+— не сообщать неподтверждённую стоимость;
+— если информации нет, честно сказать об этом;
+— не запрашивать лишние персональные данные.
+
+Добавь блоки «Память» и «Ограничения».`,
+    initialCode: "Память: \n\nОграничения: ",
     points: 1,
+    hint: "Заполни блоки «Память» и «Ограничения». Укажи, что агент должен запоминать и каких правил придерживаться.",
     check: (code) => {
       const c = code.toLowerCase();
-
       return (
+        c.includes("память") &&
         c.includes("ограничен") &&
-        (c.includes("не выдумывай") ||
-          c.includes("не придумывай")) &&
-        c.includes("если") &&
-        (c.includes("нет данных") || c.includes("данных нет"))
+        c.length >= 40
       );
     },
   },
@@ -170,10 +184,10 @@ const lessonsData: Record<string, LessonData> = {
     title: "Дроби: первый урок с Людмилой Алексеевной",
     type: "video",
     videoUrl: "/videos/math/fractions-1.mp4",
-    description: `Смотри видеоурок Людмилы Алексеевны. В нём она объясняет, что такое дробь, числитель и знаменатель, и как сравнивать дроби.
+    description: `Смотри видеоурок Людмилы Алексеевны. Она объясняет, что такое дробь, числитель и знаменатель.
 
-После просмотра ответь на вопрос: какая дробь больше — 1/2 или 3/4? Напиши «3/4» или «0.75» в поле ниже.`,
-    hint: "Подсказка: три четверти больше половины. Попробуй «3/4».",
+После просмотра ответь: какая дробь больше — 1/2 или 3/4?`,
+    hint: "Три четверти больше половины. Попробуй 3/4.",
     initialCode: "",
     points: 2,
     nextLesson: "8",
@@ -187,14 +201,12 @@ const lessonsData: Record<string, LessonData> = {
     title: "Сложение дробей с одинаковыми знаменателями",
     type: "video",
     videoUrl: "/videos/math/fractions-2.mp4",
-    description: `Продолжаем уроки с Людмилой Алексеевной. Сегодня научимся складывать дроби с одинаковыми знаменателями.
-
-Правило простое: если знаменатели одинаковые, складываем только числители, а знаменатель оставляем тем же.
+    description: `Если знаменатели одинаковые, складываем числители, а знаменатель оставляем прежним.
 
 Пример: 1/5 + 2/5 = 3/5.
 
-Посмотри видео и ответь: чему равно 1/6 + 3/6? Напиши «4/6» или «2/3».`,
-    hint: "Подсказка: сложи числители 1 + 3, знаменатель оставь 6. Получится 4/6.",
+Посмотри видео и ответь: чему равно 1/6 + 3/6?`,
+    hint: "Сложи числители 1 + 3. Ответ — 4/6 или 2/3.",
     initialCode: "",
     points: 2,
     nextLesson: "9",
@@ -208,14 +220,12 @@ const lessonsData: Record<string, LessonData> = {
     title: "Вычитание дробей с одинаковыми знаменателями",
     type: "video",
     videoUrl: "/videos/math/fractions-3.mp4",
-    description: `Ещё один шаг в мире дробей. Сегодня — вычитание.
-
-Если знаменатели одинаковые, вычитаем числители, а знаменатель не меняем.
+    description: `Если знаменатели одинаковые, вычитаем числители, а знаменатель не меняем.
 
 Пример: 5/8 − 2/8 = 3/8.
 
-Посмотри видео и ответь: чему равно 7/10 − 3/10? Напиши «4/10» или «2/5».`,
-    hint: "Подсказка: вычти числители 7 − 3, знаменатель оставь 10. Получится 4/10.",
+Посмотри видео и ответь: чему равно 7/10 − 3/10?`,
+    hint: "Вычти числители 7 − 3. Ответ — 4/10 или 2/5.",
     initialCode: "",
     points: 2,
     nextLesson: null,
@@ -226,7 +236,6 @@ const lessonsData: Record<string, LessonData> = {
   },
 };
 
-// Маршруты обучения.
 const learningPaths = [
   {
     id: "html",
@@ -236,7 +245,7 @@ const learningPaths = [
   },
   {
     id: "ai",
-    title: "ИИ-агенты",
+    title: "Создание ИИ-агентов",
     subject: "ИСКУССТВЕННЫЙ ИНТЕЛЛЕКТ",
     lessons: ["3", "4", "5", "6"],
   },
@@ -283,7 +292,6 @@ export default function Lesson({
   params: { id: string };
 }) {
   const router = useRouter();
-
   const lessonId = params.id;
   const lesson = lessonsData[lessonId] || lessonsData["1"];
 
@@ -300,6 +308,8 @@ export default function Lesson({
 
   const isPrompt = lesson.type === "prompt";
   const isVideo = lesson.type === "video";
+  const isLesson3 = lessonId === "3";
+  const isLesson4 = lessonId === "4";
 
   const [code, setCode] = useState(lesson.initialCode);
   const [result, setResult] = useState("");
@@ -322,30 +332,21 @@ export default function Lesson({
   const [userInput, setUserInput] = useState("");
   const [isTyping, setIsTyping] = useState(false);
   const chatEndRef = useRef<HTMLDivElement>(null);
-
   const draftKey = `iqacademy-draft-${lessonId}`;
 
-  // Запоминаем последний урок и восстанавливаем черновик.
   useEffect(() => {
     localStorage.setItem(LAST_LESSON_KEY, lessonId);
 
     const savedDraft = localStorage.getItem(draftKey);
-
-    setCode(
-      savedDraft !== null ? savedDraft : lesson.initialCode
-    );
-
+    setCode(savedDraft !== null ? savedDraft : lesson.initialCode);
     setResult("");
   }, [lessonId, draftKey, lesson.initialCode]);
 
-  // Сохраняем введённый код или ответ.
   useEffect(() => {
     if (!progressLoaded) return;
-
     localStorage.setItem(draftKey, code);
   }, [code, draftKey, progressLoaded]);
 
-  // Загружаем завершённые уроки из Supabase.
   useEffect(() => {
     let cancelled = false;
 
@@ -360,6 +361,14 @@ export default function Lesson({
 
         if (userError || !user) {
           setUserId(null);
+
+          const localCompleted = ["3", "4", "5", "6"].filter(
+            (id) =>
+              localStorage.getItem(`iqacademy-local-completed-${id}`) ===
+              "true"
+          );
+
+          setCompletedIds(localCompleted);
           setProgressLoaded(true);
           return;
         }
@@ -377,18 +386,26 @@ export default function Lesson({
         }
 
         if (!cancelled) {
-          setCompletedIds(
-            (data || []).map((item) => String(item.lesson_id))
+          const savedIds = (data || []).map((item) =>
+            String(item.lesson_id)
           );
 
+          ["3", "4", "5", "6"].forEach((id) => {
+            if (
+              localStorage.getItem(`iqacademy-local-completed-${id}`) ===
+                "true" &&
+              !savedIds.includes(id)
+            ) {
+              savedIds.push(id);
+            }
+          });
+
+          setCompletedIds(savedIds);
           setProgressLoaded(true);
         }
       } catch (error) {
         console.error("Ошибка загрузки пользователя:", error);
-
-        if (!cancelled) {
-          setProgressLoaded(true);
-        }
+        if (!cancelled) setProgressLoaded(true);
       }
     };
 
@@ -399,7 +416,21 @@ export default function Lesson({
     };
   }, []);
 
-  // Загружаем историю переписки с преподавателем.
+  useEffect(() => {
+    if (!progressLoaded) return;
+
+    const aiLessons = ["3", "4", "5", "6"];
+    const currentIndex = aiLessons.indexOf(lessonId);
+
+    if (currentIndex > 0) {
+      const previousId = aiLessons[currentIndex - 1];
+
+      if (!completedIds.includes(previousId)) {
+        router.replace(`/lessons/${previousId}`);
+      }
+    }
+  }, [lessonId, completedIds, progressLoaded, router]);
+
   useEffect(() => {
     let cancelled = false;
 
@@ -410,7 +441,6 @@ export default function Lesson({
         : `Привет! Я Синтакс. Продолжаем урок ${lessonId}.`,
     };
 
-    // При смене урока начинаем новый чат.
     setChatMessages([greeting]);
     setUserInput("");
 
@@ -467,10 +497,9 @@ export default function Lesson({
     });
   }, [chatMessages, isTyping]);
 
-  // Проверка задания и сохранение результата.
   const handleCheck = async () => {
     if (!code.trim()) {
-      setResult("Сначала введи ответ или выполни задание.");
+      setResult("Сначала заполни поле ответа.");
       return;
     }
 
@@ -483,10 +512,9 @@ export default function Lesson({
         setResult(
           lesson.hint ||
             (isPrompt
-              ? "Проверь обязательные блоки своего промпта."
+              ? "Проверь задание и попробуй ещё раз."
               : "Условия задания пока не выполнены. Попробуй ещё раз.")
         );
-
         return;
       }
 
@@ -507,64 +535,59 @@ export default function Lesson({
 
         if (error) {
           console.error("Ошибка сохранения прогресса:", error);
-
           setResult(
             "Ответ правильный, но не удалось сохранить прогресс. Попробуй ещё раз."
           );
-
           return;
         }
+      }
 
-        setCompletedIds((previous) =>
-          previous.includes(lessonId)
-            ? previous
-            : [...previous, lessonId]
-        );
+      localStorage.setItem(
+        `iqacademy-local-completed-${lessonId}`,
+        "true"
+      );
 
-        setResult(
-          `Успех! Задание выполнено! ⭐⭐⭐ (+${lesson.points} IQ сохранено)`
-        );
-      } else {
-        setResult(
-          `Успех! ⭐⭐⭐ (+${lesson.points} IQ). Войди в аккаунт, чтобы сохранить результат.`
-        );
+      setCompletedIds((previous) =>
+        previous.includes(lessonId)
+          ? previous
+          : [...previous, lessonId]
+      );
+
+      setResult(
+        userId
+          ? `Отлично! Урок выполнен! ✓ +${lesson.points} IQ сохранено.`
+          : `Отлично! Урок выполнен! ✓ +${lesson.points} IQ. Войди в аккаунт, чтобы сохранить прогресс.`
+      );
+
+      if (lessonId === "3" && nextLesson) {
+        setTimeout(() => router.push(`/lessons/${nextLesson}`), 900);
       }
     } catch (error) {
       console.error("Ошибка проверки:", error);
-
-      setResult(
-        "Произошла ошибка при проверке. Попробуй ещё раз."
-      );
+      setResult("Произошла ошибка при проверке. Попробуй ещё раз.");
     } finally {
       setIsSaving(false);
     }
   };
 
-  // Сохраняем сообщение в историю конкретного пользователя.
   const saveMessage = async (
     role: ChatMessage["role"],
     content: string,
     ownerId?: string
   ) => {
     const currentUserId = ownerId || userId;
-
     if (!currentUserId) return;
 
-    const { error } = await supabase
-      .from("chat_messages")
-      .insert({
-        user_id: currentUserId,
-        lesson_id: lessonId,
-        role,
-        content,
-      });
+    const { error } = await supabase.from("chat_messages").insert({
+      user_id: currentUserId,
+      lesson_id: lessonId,
+      role,
+      content,
+    });
 
-    if (error) {
-      console.error("Ошибка сохранения сообщения:", error);
-    }
+    if (error) console.error("Ошибка сохранения сообщения:", error);
   };
 
-  // Отправка сообщения ИИ-преподавателю.
   const sendMessage = async () => {
     if (!userInput.trim() || isTyping) return;
 
@@ -579,16 +602,12 @@ export default function Lesson({
             "Сообщение слишком длинное. Пожалуйста, сократи его до 6000 символов.",
         },
       ]);
-
       return;
     }
 
     const newMessages: ChatMessage[] = [
       ...chatMessages,
-      {
-        role: "user",
-        content: userText,
-      },
+      { role: "user", content: userText },
     ];
 
     setChatMessages(newMessages);
@@ -596,7 +615,6 @@ export default function Lesson({
     setIsTyping(true);
 
     try {
-      // Получаем актуальную сессию пользователя.
       const {
         data: { session },
         error: sessionError,
@@ -608,19 +626,15 @@ export default function Lesson({
           {
             role: "assistant",
             content:
-              "Для общения с ИИ-преподавателем необходимо войти в аккаунт. Войди и попробуй ещё раз.",
+              "Для общения с ИИ-преподавателем необходимо войти в аккаунт.",
           },
         ]);
-
         return;
       }
 
       const currentUserId = session.user.id;
-
-      // Сохраняем сообщение ученика.
       await saveMessage("user", userText, currentUserId);
 
-      // Отправляем запрос защищённому API.
       const res = await fetch("/api/chat", {
         method: "POST",
         headers: {
@@ -628,12 +642,10 @@ export default function Lesson({
           Authorization: `Bearer ${session.access_token}`,
         },
         body: JSON.stringify({
-          messages: newMessages
-            .slice(1)
-            .map((message) => ({
-              role: message.role,
-              content: message.content,
-            })),
+          messages: newMessages.slice(1).map((message) => ({
+            role: message.role,
+            content: message.content,
+          })),
           context: `Урок ${lessonId}: ${lesson.title}`,
           teacher: isVideo ? "lyudmila" : "syntaxis",
         }),
@@ -660,23 +672,13 @@ export default function Lesson({
 
       setChatMessages([
         ...newMessages,
-        {
-          role: "assistant",
-          content: answer,
-        },
+        { role: "assistant", content: answer },
       ]);
 
-      // Сохраняем ответ преподавателя.
-      await saveMessage(
-        "assistant",
-        answer,
-        currentUserId
-      );
+      await saveMessage("assistant", answer, currentUserId);
     } catch (error) {
       const message =
-        error instanceof Error
-          ? error.message
-          : "Неизвестная ошибка";
+        error instanceof Error ? error.message : "Неизвестная ошибка";
 
       setChatMessages([
         ...newMessages,
@@ -699,16 +701,23 @@ export default function Lesson({
   );
 
   const goToLesson = (id: string) => {
+    if (
+      path.id === "ai" &&
+      Number(id) > 3 &&
+      !completedIds.includes(String(Number(id) - 1))
+    ) {
+      return;
+    }
+
     router.push(`/lessons/${id}`);
   };
+
+  const isSuccess = result.startsWith("Отлично!");
 
   return (
     <div className="min-h-screen flex flex-col">
       <nav className="glass-panel m-3 p-4 flex justify-between items-center">
-        <Link
-          href="/"
-          className="text-xl font-extrabold neon-text"
-        >
+        <Link href="/" className="text-xl font-extrabold neon-text">
           IQAcadem
         </Link>
 
@@ -721,17 +730,13 @@ export default function Lesson({
       </nav>
 
       <main className="flex-1 max-w-[1600px] mx-auto w-full p-4">
-        {/* Маршрут обучения */}
         <section className="glass-panel p-4 mb-4">
           <div className="flex flex-wrap justify-between items-center gap-2 mb-3">
             <div>
               <p className="text-xs text-cyan-300 font-bold uppercase">
                 Твой маршрут обучения
               </p>
-
-              <h2 className="text-lg font-bold">
-                {path.title}
-              </h2>
+              <h2 className="text-lg font-bold">{path.title}</h2>
             </div>
 
             <span className="text-sm text-slate-300">
@@ -742,9 +747,7 @@ export default function Lesson({
           <div className="h-2 rounded-full bg-slate-800 overflow-hidden">
             <div
               className="h-full bg-gradient-to-r from-indigo-500 to-cyan-400 transition-all"
-              style={{
-                width: `${progressPercent}%`,
-              }}
+              style={{ width: `${progressPercent}%` }}
             />
           </div>
 
@@ -753,12 +756,18 @@ export default function Lesson({
               const isCurrent = id === lessonId;
               const isCompleted = completedIds.includes(id);
 
+              const isLocked =
+                path.id === "ai" &&
+                Number(id) > 3 &&
+                !completedIds.includes(String(Number(id) - 1));
+
               return (
                 <button
                   key={id}
                   type="button"
                   onClick={() => goToLesson(id)}
-                  className={`px-3 py-2 rounded-lg text-xs font-bold border transition ${
+                  disabled={isLocked}
+                  className={`px-3 py-2 rounded-lg text-xs font-bold border transition disabled:opacity-40 disabled:cursor-not-allowed ${
                     isCurrent
                       ? "bg-cyan-500/20 border-cyan-400 text-cyan-200"
                       : isCompleted
@@ -766,7 +775,7 @@ export default function Lesson({
                         : "bg-slate-900/50 border-slate-700 text-slate-300 hover:border-cyan-400"
                   }`}
                 >
-                  {isCompleted ? "✓ " : ""}
+                  {isCompleted ? "✓ " : isLocked ? "🔒 " : ""}
                   Урок {id}
                   {isCurrent ? " · Сейчас" : ""}
                 </button>
@@ -834,28 +843,100 @@ export default function Lesson({
             ) : (
               <div className="bg-slate-900 rounded-xl overflow-hidden flex-1 flex flex-col shadow-lg border border-slate-700 min-h-[300px]">
                 <div className="bg-slate-800 text-slate-400 text-xs px-4 py-2 font-mono">
-                  {isPrompt ? "prompt.md" : "index.html"}
+                  {isLesson3
+                    ? "Роль моего ИИ-агента"
+                    : isPrompt
+                      ? "prompt.md"
+                      : "index.html"}
                 </div>
 
                 <div className="flex-1 relative">
-                  <Editor
-                    height="100%"
-                    language={isPrompt ? "markdown" : "html"}
-                    theme="vs-dark"
-                    value={code}
-                    onChange={(value) => setCode(value || "")}
-                    options={{
-                      minimap: {
-                        enabled: false,
-                      },
-                      fontSize: 14,
-                      padding: {
-                        top: 16,
-                      },
-                      wordWrap: "on",
-                      automaticLayout: true,
-                    }}
-                  />
+                  {isLesson3 ? (
+                    <div className="p-5">
+                      <label className="block text-sm font-bold text-cyan-300 mb-3">
+                        Кто твой ИИ-агент?
+                      </label>
+
+                      <textarea
+                        value={code}
+                        onChange={(event) => {
+                          setCode(event.target.value);
+                          setResult("");
+                        }}
+                        placeholder="Например: Ты — агент-секретарь"
+                        rows={5}
+                        className="w-full bg-slate-950 border border-slate-700 rounded-xl p-4 text-slate-100 focus:outline-none focus:border-cyan-400 resize-y"
+                      />
+
+                      <p className="text-xs text-slate-400 mt-3">
+                        Напиши только роль. Остальные настройки создадим в следующих уроках.
+                      </p>
+                    </div>
+                  ) : isLesson4 ? (
+                    <div className="p-5 space-y-4">
+                      <div>
+                        <label className="block text-sm font-bold text-cyan-300 mb-2">
+                          1. Цель агента
+                        </label>
+                        <textarea
+                          value={
+                            code.match(/цель\s*:\s*([^\n]*)/i)?.[1] || ""
+                          }
+                          onChange={(event) => {
+                            const format =
+                              code.match(/формат ответа\s*:\s*([^\n]*)/i)?.[1] || "";
+                            setCode(
+                              `Цель: ${event.target.value}\nФормат ответа: ${format}`
+                            );
+                            setResult("");
+                          }}
+                          placeholder="Например: отвечать посетителям сайта, рассказывать об услугах и стоимости, помогать записываться."
+                          rows={4}
+                          className="w-full bg-slate-950 border border-slate-700 rounded-xl p-4 text-slate-100 focus:outline-none focus:border-cyan-400 resize-y"
+                        />
+                      </div>
+
+                      <div>
+                        <label className="block text-sm font-bold text-cyan-300 mb-2">
+                          2. Формат ответа
+                        </label>
+                        <textarea
+                          value={
+                            code.match(/формат ответа\s*:\s*([^\n]*)/i)?.[1] || ""
+                          }
+                          onChange={(event) => {
+                            const goal =
+                              code.match(/цель\s*:\s*([^\n]*)/i)?.[1] || "";
+                            setCode(
+                              `Цель: ${goal}\nФормат ответа: ${event.target.value}`
+                            );
+                            setResult("");
+                          }}
+                          placeholder="Например: вежливо, понятно, коротко, с приветствием и уточняющими вопросами."
+                          rows={4}
+                          className="w-full bg-slate-950 border border-slate-700 rounded-xl p-4 text-slate-100 focus:outline-none focus:border-cyan-400 resize-y"
+                        />
+                      </div>
+                    </div>
+                  ) : (
+                    <Editor
+                      height="100%"
+                      language={isPrompt ? "markdown" : "html"}
+                      theme="vs-dark"
+                      value={code}
+                      onChange={(value) => {
+                        setCode(value || "");
+                        setResult("");
+                      }}
+                      options={{
+                        minimap: { enabled: false },
+                        fontSize: 14,
+                        padding: { top: 16 },
+                        wordWrap: "on",
+                        automaticLayout: true,
+                      }}
+                    />
+                  )}
                 </div>
               </div>
             )}
@@ -868,9 +949,7 @@ export default function Lesson({
 
                 <input
                   value={code}
-                  onChange={(event) =>
-                    setCode(event.target.value)
-                  }
+                  onChange={(event) => setCode(event.target.value)}
                   placeholder="Напиши ответ"
                   className="w-full bg-slate-900/70 border border-slate-700 rounded-xl px-4 py-3 text-sm text-slate-100 focus:outline-none focus:border-cyan-400"
                 />
@@ -889,14 +968,14 @@ export default function Lesson({
                   : isVideo
                     ? "Проверить ответ"
                     : isPrompt
-                      ? "Проверить промпт"
+                      ? "Проверить задание"
                       : "Проверить код"}
               </button>
 
               {result && (
                 <div
                   className={`mt-3 p-3 rounded-lg font-bold text-center text-sm ${
-                    result.includes("Успех")
+                    isSuccess
                       ? "bg-green-100 text-green-700"
                       : "bg-red-100 text-red-700"
                   }`}
@@ -906,7 +985,6 @@ export default function Lesson({
               )}
             </section>
 
-            {/* Навигация между уроками */}
             <section className="glass-panel p-4">
               <div className="flex flex-col sm:flex-row gap-3">
                 {previousLesson ? (
@@ -921,12 +999,18 @@ export default function Lesson({
                 )}
 
                 {nextLesson ? (
-                  <Link
-                    href={`/lessons/${nextLesson}`}
-                    className="flex-1 text-center px-4 py-3 rounded-xl font-bold bg-gradient-to-r from-indigo-600 to-cyan-500 hover:from-indigo-500 hover:to-cyan-400 transition"
-                  >
-                    Следующий урок →
-                  </Link>
+                  completedIds.includes(lessonId) ? (
+                    <Link
+                      href={`/lessons/${nextLesson}`}
+                      className="flex-1 text-center px-4 py-3 rounded-xl font-bold bg-gradient-to-r from-indigo-600 to-cyan-500 hover:from-indigo-500 hover:to-cyan-400 transition"
+                    >
+                      Следующий урок →
+                    </Link>
+                  ) : (
+                    <div className="flex-1 text-center px-4 py-3 rounded-xl font-bold border border-slate-700 text-slate-500">
+                      🔒 Сначала выполни задание
+                    </div>
+                  )
                 ) : (
                   <Link
                     href="/courses"
@@ -938,20 +1022,83 @@ export default function Lesson({
               </div>
 
               <p className="text-xs text-slate-400 text-center mt-3">
-                Ты можешь перейти дальше, даже если пока не решил задание.
-                К нему можно вернуться позже.
+                {path.id === "ai"
+                  ? "Каждый следующий этап открывается после проверки предыдущего."
+                  : "Сохраняй свои ответы — к урокам можно возвращаться и улучшать их."}
               </p>
             </section>
           </div>
 
           {!isVideo && (
             <div className="lg:col-span-3 flex flex-col min-h-[300px]">
-              {isPrompt ? (
-                <div className="glass-panel p-4 flex flex-col h-full">
-                  <div className="text-xs font-bold text-cyan-300 uppercase tracking-wider mb-2">
-                    Структура промпта
-                  </div>
+              <div className="glass-panel p-4 flex flex-col h-full">
+                <div className="text-xs font-bold text-cyan-300 uppercase tracking-wider mb-3">
+                  {isLesson3
+                    ? "Роль твоего агента"
+                    : isLesson4
+                      ? "Настройки агента"
+                      : "Структура промпта"}
+                </div>
 
+                {isLesson3 ? (
+                  <div
+                    className={`p-3 rounded-lg border ${
+                      completedIds.includes("3")
+                        ? "border-green-400/40 bg-green-400/5"
+                        : "border-slate-700 bg-slate-900/40"
+                    }`}
+                  >
+                    <div className="flex justify-between mb-2">
+                      <span className="font-bold text-slate-200">
+                        Роль
+                      </span>
+                      <span className="text-green-400">
+                        {completedIds.includes("3")
+                          ? "✓ Проверена"
+                          : "Ожидает проверки"}
+                      </span>
+                    </div>
+                    <div className="text-slate-400 text-sm">
+                      {code.trim() || "Пока не заполнено"}
+                    </div>
+                  </div>
+                ) : isLesson4 ? (
+                  <div className="space-y-2">
+                    {[
+                      {
+                        label: "Цель",
+                        value:
+                          code.match(/цель\s*:\s*([^\n]*)/i)?.[1] || "",
+                      },
+                      {
+                        label: "Формат ответа",
+                        value:
+                          code.match(/формат ответа\s*:\s*([^\n]*)/i)?.[1] || "",
+                      },
+                    ].map((block) => (
+                      <div
+                        key={block.label}
+                        className={`p-3 rounded-lg border ${
+                          block.value.trim().length >= 8
+                            ? "border-green-400/40 bg-green-400/5"
+                            : "border-slate-700 bg-slate-900/40"
+                        }`}
+                      >
+                        <div className="flex justify-between mb-1">
+                          <span className="font-bold text-slate-200">
+                            {block.label}
+                          </span>
+                          <span className="text-green-400">
+                            {block.value.trim().length >= 8 ? "✓" : "—"}
+                          </span>
+                        </div>
+                        <div className="text-slate-400 text-xs">
+                          {block.value || "Не заполнено"}
+                        </div>
+                      </div>
+                    ))}
+                  </div>
+                ) : (
                   <div className="space-y-2">
                     {parsePrompt(code).map((block) => (
                       <div
@@ -966,59 +1113,25 @@ export default function Lesson({
                           <span className="font-bold text-slate-200">
                             {block.label}
                           </span>
-
                           <span
                             className={
-                              block.ok
-                                ? "text-green-400"
-                                : "text-slate-500"
+                              block.ok ? "text-green-400" : "text-slate-500"
                             }
                           >
                             {block.ok ? "✓" : "—"}
                           </span>
                         </div>
-
                         <div className="text-slate-400 truncate">
                           {block.value || "не заполнено"}
                         </div>
                       </div>
                     ))}
                   </div>
-                </div>
-              ) : (
-                <div className="glass-panel p-4 flex flex-col h-full">
-                  <div className="text-xs font-bold text-cyan-300 uppercase tracking-wider mb-2">
-                    Предпросмотр
-                  </div>
-
-                  <iframe
-                    title="Предпросмотр HTML"
-                    className="w-full flex-1 border-0 bg-slate-50 rounded-lg min-h-[300px]"
-                    sandbox=""
-                    srcDoc={`<!DOCTYPE html>
-<html lang="ru">
-<head>
-<meta charset="UTF-8">
-<meta name="viewport" content="width=device-width, initial-scale=1.0">
-<style>
-body {
-  font-family: system-ui, sans-serif;
-  padding: 20px;
-  color: #1e293b;
-}
-</style>
-</head>
-<body>
-${code}
-</body>
-</html>`}
-                  />
-                </div>
-              )}
+                )}
+              </div>
             </div>
           )}
 
-          {/* Чат с преподавателем */}
           <section className="lg:col-span-4 glass-panel flex flex-col h-[calc(100vh-120px)] min-h-[450px] sticky top-4">
             <div className="p-4 border-b border-slate-100 flex items-center gap-3">
               <div className="w-10 h-10 rounded-full bg-blue-100 flex items-center justify-center text-xl">
@@ -1027,11 +1140,8 @@ ${code}
 
               <div>
                 <h3 className="font-bold neon-text">
-                  {isVideo
-                    ? "Людмила Алексеевна"
-                    : "Синтакс"}
+                  {isVideo ? "Людмила Алексеевна" : "Синтакс"}
                 </h3>
-
                 <p className="text-xs text-green-400 font-medium">
                   ● Онлайн
                 </p>
@@ -1070,9 +1180,7 @@ ${code}
 
               {isTyping && (
                 <div className="text-slate-400 text-sm animate-pulse">
-                  {isVideo
-                    ? "Людмила Алексеевна"
-                    : "Синтакс"} печатает...
+                  {isVideo ? "Людмила Алексеевна" : "Синтакс"} печатает...
                 </div>
               )}
 
@@ -1084,9 +1192,7 @@ ${code}
                 <input
                   type="text"
                   value={userInput}
-                  onChange={(event) =>
-                    setUserInput(event.target.value)
-                  }
+                  onChange={(event) => setUserInput(event.target.value)}
                   onKeyDown={(event) => {
                     if (event.key === "Enter") {
                       event.preventDefault();
