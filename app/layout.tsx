@@ -4,7 +4,18 @@ import ThemeToggle from '../components/ThemeToggle';
 
 export const metadata = {
   title: 'IQAcadem — Нейро-академия',
-  description: 'Футуристичная платформа обучения с ИИ-учителями',
+  description:
+    'Интеллектуальная образовательная платформа с ИИ-преподавателями, интерактивными уроками и практическими проектами.',
+  applicationName: 'IQAcadem',
+  keywords: [
+    'IQAcadem',
+    'нейро-академия',
+    'онлайн-обучение',
+    'искусственный интеллект',
+    'ИИ-преподаватели',
+    'программирование',
+    'образование',
+  ],
 };
 
 export default function RootLayout({
@@ -13,13 +24,15 @@ export default function RootLayout({
   children: React.ReactNode;
 }) {
   return (
-    <html lang="ru" className="dark">
+    <html lang="ru" suppressHydrationWarning>
       <body className="min-h-screen antialiased">
-        <div className="fixed right-4 top-4 z-[100]">
+        <main className="min-h-screen">
+          {children}
+        </main>
+
+        <div className="fixed bottom-4 right-4 z-[100]">
           <ThemeToggle />
         </div>
-
-        {children}
       </body>
     </html>
   );
