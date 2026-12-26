@@ -1,90 +1,104 @@
 
 "use client";
 
-import { useEffect, useState } from "react";
-import Image from "next/image";
+import { useEffect, useMemo, useState } from "react";
 import Link from "next/link";
 import { supabase } from "./lib/supabase";
 
 const slides = [
   {
     id: "programming",
-    eyebrow: "СОЗДАВАЙ СВОИ ЦИФРОВЫЕ МИРЫ",
-    title: "Программирование",
-    accent: "От первой строки до собственного проекта",
-    description:
-      "Изучай основы веб-разработки, пиши код в интерактивном редакторе и сразу наблюдай результат своей работы.",
-    image: "/courses/programming.jpg",
-    tutor: "Евгений Анатольевич",
-    lessons: "2 вводных урока HTML",
-    href: "/lessons/1",
     number: "01",
+    title: "Программирование",
+    eyebrow: "СОЗДАВАЙ ЦИФРОВЫЕ МИРЫ",
+    accent: "От первой идеи до собственного сайта",
+    description:
+      "Нажимай клавиши, создавай код и наблюдай, как рождается настоящий цифровой проект.",
+    tutor: "Евгений Анатольевич",
+    lessons: "Практика HTML и веб-разработки",
+    href: "/lessons/1",
   },
   {
     id: "ai-agents",
-    eyebrow: "СОЗДАВАЙ ИНТЕЛЛЕКТУАЛЬНЫЕ СИСТЕМЫ",
+    number: "02",
     title: "ИИ-агенты",
+    eyebrow: "СОЗДАВАЙ ИНТЕЛЛЕКТУАЛЬНЫЕ СИСТЕМЫ",
     accent: "Научи искусственный интеллект действовать",
     description:
-      "Разберись в ролях, целях, инструментах, памяти и ограничениях ИИ-агентов. Создай основу собственного интеллектуального помощника.",
-    image: "/courses/ai-agents.jpg",
+      "Создавай помощников, настраивай их поведение, инструменты, память и возможности.",
     tutor: "Синтакс",
-    lessons: "4 практических урока",
+    lessons: "Практика создания ИИ-агентов",
     href: "/lessons/3",
-    number: "02",
   },
   {
     id: "math",
-    eyebrow: "ОТКРОЙ ЯЗЫК ЧИСЕЛ И ФОРМУЛ",
+    number: "03",
     title: "Математика",
+    eyebrow: "ОТКРОЙ ЯЗЫК ЧИСЕЛ И ФОРМУЛ",
     accent: "Понимай, рассуждай, находи решения",
     description:
-      "Изучай математику через наглядные объяснения, интерактивные упражнения и практические задачи.",
-    image: "/courses/math.jpg",
+      "Изучай формулы, дроби и геометрию через наглядные примеры и реальные задачи.",
     tutor: "Людмила Алексеевна",
-    lessons: "3 видеоурока по дробям",
+    lessons: "Математика с практикой",
     href: "/lessons/7",
-    number: "03",
   },
   {
     id: "physics",
-    eyebrow: "ИССЛЕДУЙ ЗАКОНЫ ВСЕЛЕННОЙ",
+    number: "04",
     title: "Физика",
+    eyebrow: "ИССЛЕДУЙ ЗАКОНЫ ВСЕЛЕННОЙ",
     accent: "Познавай мир через эксперименты",
     description:
-      "Познакомься с законами движения, энергией, материей и фундаментальными явлениями окружающего мира.",
-    image: "/courses/physics.jpg",
+      "Исследуй движение, энергию, электричество и явления окружающего мира.",
     tutor: "Альберт Германович",
-    lessons: "Подготовка направления",
+    lessons: "Эксперименты и исследования",
     href: "/courses",
-    number: "04",
   },
+];
+
+const sourceCode = `const academy = {
+  name: "IQAcadem",
+  mission: "Учись. Создавай. Развивайся.",
+  features: [
+    "Интерактивные уроки",
+    "Искусственный интеллект",
+    "Практические проекты"
+  ]
+};
+
+function createFuture() {
+  return "Твоё будущее начинается здесь!";
+}`;
+
+const keys = [
+  ..."QWERTYUIOP",
+  ..."ASDFGHJKL",
+  ..."ZXCVBNM",
+  "<", "/", ">", "{", "}", "=", "(", ")",
 ];
 
 export default function Home() {
   const [user, setUser] = useState<any>(null);
   const [loading, setLoading] = useState(true);
   const [activeSlide, setActiveSlide] = useState(0);
+  const [elapsed, setElapsed] = useState(0);
   const [paused, setPaused] = useState(false);
 
   useEffect(() => {
     let mounted = true;
 
-    const checkUser = async () => {
+    async function checkUser() {
       try {
-        const {
-          data: { session },
-        } = await supabase.auth.getSession();
-
+        const { data: { session } } = await supabase.auth.getSession();
         if (mounted) {
           setUser(session?.user || null);
           setLoading(false);
         }
       } catch (error) {
-        console.error("Не удалось проверить сессию:", error);
+        console.error("Ошибка проверки сессии:", error);
         if (mounted) setLoading(false);
       }
-    };
+    }
 
     checkUser();
 
@@ -104,309 +118,384 @@ export default function Home() {
     if (paused) return;
 
     const timer = window.setInterval(() => {
-      setActiveSlide((current) => (current + 1) % slides.length);
-    }, 7500);
+      setElapsed((value) => (value + 100) % 60000);
+    }, 100);
 
     return () => window.clearInterval(timer);
   }, [paused]);
 
+  const progress = elapsed / 60000;
+  const typingProgress = Math.min(1, Math.max(0, (progress - 0.08) / 0.55));
+  const visibleCode = sourceCode.slice(
+    0,
+    Math.floor(sourceCode.length * typingProgress)
+  );
+
+  const currentChar =
+    sourceCode[Math.max(0, visibleCode.length - 1)] || "A";
+
+  const activeKey = currentChar.toUpperCase();
   const current = slides[activeSlide];
 
-  const goToSlide = (index: number) => {
-    setActiveSlide((index + slides.length) % slides.length);
-  };
+  const phase =
+    progress < 0.2
+      ? "ФОРМИРУЕМ ИДЕЮ"
+      : progress < 0.65
+      ? "ПИШЕМ ПРОГРАММУ"
+      : progress < 0.9
+      ? "СОБИРАЕМ САЙТ"
+      : "ПРОЕКТ ГОТОВ";
+
+  const previewReady = progress > 0.65;
+  const siteReady = progress > 0.88;
+
+  const minutes = "01:00";
+  const seconds = Math.floor(elapsed / 1000)
+    .toString()
+    .padStart(2, "0");
+
+  const visibleKeys = useMemo(
+    () => keys.map((key, index) => ({
+      key,
+      index,
+      active:
+        key === activeKey ||
+        (index === Math.floor(progress * 100) % keys.length),
+    })),
+    [activeKey, progress]
+  );
 
   return (
     <main className="iq-home">
+      <div className="ambient ambient-one" />
+      <div className="ambient ambient-two" />
+
       <nav className="iq-nav">
         <Link href="/" className="iq-logo">
           <span>IQ</span>Academ
           <small>NEURO ACADEMY</small>
         </Link>
 
-        <div className="iq-nav-links">
+        <div className="nav-links">
           <Link href="/courses">Направления</Link>
           <Link href="/teachers">Тьюторы</Link>
           <Link href="/conference">Конференции</Link>
-          {user && <Link href="/dashboard">Кабинет</Link>}
         </div>
 
-        <div className="iq-nav-actions">
+        <div className="nav-actions">
           {!loading &&
             (user ? (
-              <Link href="/dashboard" className="iq-nav-button">
-                Личный кабинет
+              <Link href="/dashboard" className="nav-button">
+                Личный кабинет ↗
               </Link>
             ) : (
               <>
-                <Link href="/login" className="iq-login">
+                <Link href="/login" className="nav-login">
                   Войти
                 </Link>
-                <Link href="/register" className="iq-nav-button">
-                  Начать обучение
+                <Link href="/register" className="nav-button">
+                  Начать обучение ↗
                 </Link>
               </>
             ))}
         </div>
       </nav>
 
-      <section
-        className="iq-hero"
-        onMouseEnter={() => setPaused(true)}
-        onMouseLeave={() => setPaused(false)}
-      >
-        <div className="iq-hero-grid" />
+      <section className="hero">
+        <div className="hero-grid" />
 
-        <div className="iq-hero-copy">
-          <div className="iq-overline">
-            <span className="iq-live-dot" />
+        <div className="hero-copy">
+          <div className="overline">
+            <span className="live-dot" />
             ОБРАЗОВАНИЕ НОВОГО ПОКОЛЕНИЯ
           </div>
 
-          <div className="iq-slide-number">
+          <div className="slide-number">
             НАПРАВЛЕНИЕ {current.number} / 04
           </div>
 
-          <div className="iq-copy-transition" key={current.id}>
-            <p className="iq-eyebrow">{current.eyebrow}</p>
+          <div key={current.id} className="copy-animation">
+            <p className="eyebrow">{current.eyebrow}</p>
 
             <h1>
               {current.title}
               <span>{current.accent}</span>
             </h1>
 
-            <p className="iq-description">{current.description}</p>
+            <p className="description">{current.description}</p>
 
-            <div className="iq-slide-meta">
+            <div className="meta">
               <div>
-                <span>ВАШ ИИ-ТЬЮТОР</span>
+                <small>ВАШ ИИ-ТЬЮТОР</small>
                 <strong>{current.tutor}</strong>
               </div>
-
               <div>
-                <span>В ПРОГРАММЕ</span>
+                <small>В ПРОГРАММЕ</small>
                 <strong>{current.lessons}</strong>
               </div>
             </div>
 
-            <div className="iq-hero-buttons">
-              <Link href={current.href} className="iq-primary-button">
-                Исследовать направление
-                <span>↗</span>
+            <div className="hero-buttons">
+              <Link href={current.href} className="primary-button">
+                Исследовать направление <span>↗</span>
               </Link>
-
-              <Link href="/courses" className="iq-secondary-button">
+              <Link href="/courses" className="secondary-button">
                 Все курсы
               </Link>
             </div>
           </div>
 
-          <div className="iq-slide-controls">
-            <button
-              type="button"
-              onClick={() => goToSlide(activeSlide - 1)}
-              aria-label="Предыдущий слайд"
-            >
-              ←
-            </button>
-
-            <div className="iq-slide-dots">
-              {slides.map((slide, index) => (
-                <button
-                  key={slide.id}
-                  type="button"
-                  aria-label={`Открыть слайд ${index + 1}`}
-                  aria-current={activeSlide === index ? "true" : undefined}
-                  className={activeSlide === index ? "active" : ""}
-                  onClick={() => goToSlide(index)}
-                />
-              ))}
-            </div>
-
-            <button
-              type="button"
-              onClick={() => goToSlide(activeSlide + 1)}
-              aria-label="Следующий слайд"
-            >
-              →
-            </button>
-
-            <button
-              type="button"
-              className="iq-pause"
-              onClick={() => setPaused((value) => !value)}
-              aria-label={paused ? "Продолжить слайды" : "Остановить слайды"}
-            >
-              {paused ? "▶" : "Ⅱ"}
-            </button>
-          </div>
-        </div>
-
-        <div className="iq-hero-visual">
-          <div className="iq-orbit iq-orbit-one" />
-          <div className="iq-orbit iq-orbit-two" />
-
-          <div className="iq-image-frame">
+          <div className="slide-controls">
             {slides.map((slide, index) => (
-              <div
+              <button
                 key={slide.id}
-                className={`iq-slide-image ${
-                  activeSlide === index ? "visible" : ""
-                }`}
-                aria-hidden={activeSlide !== index}
+                className={activeSlide === index ? "selected" : ""}
+                onClick={() => setActiveSlide(index)}
+                aria-label={`Выбрать ${slide.title}`}
               >
-                <Image
-                  src={slide.image}
-                  alt={slide.title}
-                  fill
-                  priority={index === 0}
-                  sizes="(max-width: 900px) 90vw, 52vw"
-                  className="iq-course-image"
-                />
-              </div>
+                {slide.number}
+              </button>
             ))}
           </div>
+        </div>
 
-          <div className="iq-floating-card iq-card-top">
-            <span className="iq-card-icon">✦</span>
+        <div className="world">
+          <div className="world-heading">
             <div>
-              <small>IQACADEMY</small>
-              <strong>Учись. Создавай. Развивайся.</strong>
+              <span className="live-dot" />
+              IQACADEMY CREATIVE ENGINE
+            </div>
+            <span className="world-time">{seconds} / {minutes}</span>
+          </div>
+
+          <div className="world-title">
+            <span>ОТ МЫСЛИ К РЕЗУЛЬТАТУ</span>
+            <strong>{phase}</strong>
+          </div>
+
+          <div className="three-scenes">
+            <div className="scene keyboard-scene">
+              <div className="scene-label">
+                <span>01</span> МЫСЛЬ
+              </div>
+
+              <div className="hologram-hand">✧</div>
+
+              <div className="keyboard">
+                {visibleKeys.map(({ key, index, active }) => (
+                  <div
+                    key={`${key}-${index}`}
+                    className={`key ${active ? "key-active" : ""}`}
+                  >
+                    {key}
+                  </div>
+                ))}
+              </div>
+
+              <div className="scene-status">
+                <span className="status-dot" />
+                ВИРТУАЛЬНАЯ КЛАВИАТУРА
+              </div>
+            </div>
+
+            <div className="scene code-scene">
+              <div className="scene-label">
+                <span>02</span> ДЕЙСТВИЕ
+              </div>
+
+              <div className="code-window">
+                <div className="window-bar">
+                  <div className="window-dots">
+                    <i /><i /><i />
+                  </div>
+                  <span>academy.ts</span>
+                  <span>● LIVE</span>
+                </div>
+
+                <pre>
+                  <code>{visibleCode}<span className="cursor">▍</span></code>
+                </pre>
+              </div>
+
+              <div className="scene-status">
+                <span className="status-dot" />
+                КОД СОЗДАЁТСЯ
+              </div>
+            </div>
+
+            <div className="scene result-scene">
+              <div className="scene-label">
+                <span>03</span> РЕЗУЛЬТАТ
+              </div>
+
+              <div className={`browser ${siteReady ? "browser-ready" : ""}`}>
+                <div className="browser-bar">
+                  <div className="window-dots">
+                    <i /><i /><i />
+                  </div>
+                  <span>iqacademy.site</span>
+                </div>
+
+                <div className="site-preview">
+                  {previewReady ? (
+                    <>
+                      <div className="preview-nav">
+                        <b><span>IQ</span>Academ</b>
+                        <small>Главная　 Курсы　 О нас</small>
+                      </div>
+
+                      <div className="preview-hero">
+                        <span>БУДУЩЕЕ НАЧИНАЕТСЯ ЗДЕСЬ</span>
+                        <strong>
+                          Создавай
+                          <br />
+                          свой мир
+                        </strong>
+                        <div className="preview-glow">✦</div>
+                        <div className="preview-button">
+                          Начать обучение ↗
+                        </div>
+                      </div>
+
+                      <div className="preview-cards">
+                        <i>⌘</i><i>✧</i><i>◈</i>
+                      </div>
+                    </>
+                  ) : (
+                    <div className="building">
+                      <span className="building-icon">✧</span>
+                      <strong>Создаём структуру...</strong>
+                      <div className="build-line" />
+                      <div className="build-line short" />
+                      <div className="build-boxes">
+                        <i /><i /><i />
+                      </div>
+                    </div>
+                  )}
+                </div>
+              </div>
+
+              <div className="scene-status">
+                <span className="status-dot" />
+                {siteReady ? "САЙТ СОБРАН" : "СОБИРАЕМ ИНТЕРФЕЙС"}
+              </div>
             </div>
           </div>
 
-          <div className="iq-floating-card iq-card-bottom">
-            <span className="iq-card-pulse" />
-            <div>
-              <small>ИНТЕРАКТИВНОЕ ОБУЧЕНИЕ</small>
-              <strong>Теория + практика + ИИ</strong>
+          <div className="world-progress">
+            <div className="progress-track">
+              <div style={{ width: `${progress * 100}%` }} />
             </div>
+            <div className="world-footer">
+              <span>ИДЕЯ</span>
+              <span>КОД</span>
+              <span>СОЗДАНИЕ</span>
+              <span>ГОТОВЫЙ ПРОЕКТ</span>
+            </div>
+          </div>
+
+          <div className="world-controls">
+            <button onClick={() => setPaused((value) => !value)}>
+              {paused ? "▶ Продолжить" : "Ⅱ Пауза"}
+            </button>
+            <button onClick={() => setElapsed(0)}>
+              ↻ С начала
+            </button>
           </div>
         </div>
 
-        <div className="iq-hero-bottom">
+        <div className="hero-bottom">
           <span>01 — ОБУЧЕНИЕ</span>
           <span>02 — ПРАКТИКА</span>
           <span>03 — СОЗДАНИЕ ПРОЕКТОВ</span>
-          <span className="iq-scroll-label">ПРОКРУТИТЕ ВНИЗ ↓</span>
+          <span>ПРОКРУТИТЕ ВНИЗ ↓</span>
         </div>
       </section>
 
-      <section className="iq-directions">
-        <div className="iq-section-heading">
+      <section className="directions">
+        <div className="section-heading">
           <div>
-            <p className="iq-eyebrow">ТВОЯ СЛЕДУЮЩАЯ СТУПЕНЬ</p>
-            <h2>
-              Выбери свой <span>мир знаний</span>
-            </h2>
+            <p className="eyebrow">ТВОЯ СЛЕДУЮЩАЯ СТУПЕНЬ</p>
+            <h2>Выбери свой <span>мир знаний</span></h2>
           </div>
-
-          <Link href="/courses" className="iq-all-courses">
-            Все направления ↗
-          </Link>
+          <Link href="/courses">Все направления ↗</Link>
         </div>
 
-        <div className="iq-direction-grid">
+        <div className="direction-grid">
           {slides.map((slide, index) => (
             <Link
               href={slide.href}
               key={slide.id}
-              className="iq-direction-card"
+              className={`direction-card card-${slide.id}`}
               onMouseEnter={() => setActiveSlide(index)}
             >
-              <div className="iq-direction-image">
-                <Image
-                  src={slide.image}
-                  alt={slide.title}
-                  fill
-                  sizes="(max-width: 700px) 90vw, 25vw"
-                  className="iq-course-image"
-                />
-                <span className="iq-direction-number">{slide.number}</span>
+              <div className="card-art">
+                <span>{slide.number}</span>
+                <strong>
+                  {index === 0 && "{"}
+                  {index === 1 && "✧"}
+                  {index === 2 && "∑"}
+                  {index === 3 && "⚡"}
+                </strong>
+                <i />
               </div>
-
-              <div className="iq-direction-info">
+              <div className="card-info">
                 <div>
                   <h3>{slide.title}</h3>
                   <p>{slide.tutor}</p>
                 </div>
-                <span className="iq-direction-arrow">↗</span>
+                <span>↗</span>
               </div>
             </Link>
           ))}
         </div>
       </section>
 
-      <section className="iq-final-banner">
+      <section className="final-banner">
         <div>
-          <p className="iq-eyebrow">
-            IQACADEMY · ТВОЁ БУДУЩЕЕ НАЧИНАЕТСЯ ЗДЕСЬ
-          </p>
+          <p className="eyebrow">IQACADEMY · ТВОЁ БУДУЩЕЕ НАЧИНАЕТСЯ ЗДЕСЬ</p>
           <h2>Знания превращаются в возможности.</h2>
           <p>
-            Осваивай новые навыки, тренируйся и создавай собственные проекты.
+            Осваивай навыки, создавай проекты и открывай новые возможности.
           </p>
         </div>
-
         <Link href={user ? "/dashboard" : "/register"}>
           {user ? "Продолжить обучение" : "Начать бесплатно"} ↗
         </Link>
       </section>
 
-      <footer className="iq-footer">
-        <Link href="/" className="iq-logo">
-          <span>IQ</span>Academ
-        </Link>
-
+      <footer className="footer">
+        <Link href="/" className="iq-logo"><span>IQ</span>Academ</Link>
         <p>© IQAcadem. Академия знаний и технологий.</p>
-
         <Link href="/courses">Образовательные направления</Link>
       </footer>
 
       <style jsx>{`
         .iq-home {
-          --cyan: #087eaa;
-          --purple: #6842c2;
-          --page: #f3f6fb;
-          --surface: rgba(255, 255, 255, 0.9);
-          --surface-solid: #ffffff;
-          --text: #172033;
-          --muted: #526176;
-          --subtle: #718096;
-          --border: #dce5ef;
-          --hero-glow: rgba(0, 150, 190, 0.08);
-
+          --cyan: #66efff;
+          --purple: #ae8aff;
           min-height: 100vh;
           overflow: hidden;
-          color: var(--text);
+          color: #f5f8ff;
           background:
-            radial-gradient(
-              ellipse at 80% 10%,
-              rgba(52, 89, 190, 0.08),
-              transparent 38%
-            ),
-            radial-gradient(
-              ellipse at 10% 55%,
-              rgba(0, 208, 230, 0.06),
-              transparent 35%
-            ),
-            var(--page);
+            radial-gradient(ellipse at 75% 15%, #19265b 0%, transparent 36%),
+            radial-gradient(ellipse at 15% 55%, #063b51 0%, transparent 35%),
+            #050714;
           font-family: Inter, Arial, sans-serif;
-          transition: background 0.25s ease, color 0.25s ease;
         }
 
-        :global(html.dark) .iq-home {
-          --cyan: #61e9ff;
-          --purple: #a78bfa;
-          --page: #050914;
-          --surface: rgba(13, 24, 44, 0.78);
-          --surface-solid: #0b1425;
-          --text: #f3f7ff;
-          --muted: #aab8ce;
-          --subtle: #71859f;
-          --border: rgba(151, 190, 255, 0.16);
-          --hero-glow: rgba(0, 208, 230, 0.08);
+        .ambient {
+          position: absolute;
+          width: 420px;
+          height: 420px;
+          border-radius: 50%;
+          filter: blur(110px);
+          opacity: .16;
+          pointer-events: none;
+          animation: ambientMove 12s ease-in-out infinite alternate;
         }
+        .ambient-one { background: #00cfff; top: 350px; left: -200px; }
+        .ambient-two { background: #874cff; top: 800px; right: -200px; animation-delay: -5s; }
 
         .iq-nav {
           position: relative;
@@ -414,823 +503,581 @@ export default function Home() {
           display: flex;
           align-items: center;
           justify-content: space-between;
-          gap: 24px;
-          max-width: 1500px;
+          gap: 20px;
+          max-width: 1600px;
           margin: auto;
           padding: 22px 5vw;
-          border-bottom: 1px solid var(--border);
+          border-bottom: 1px solid #ffffff16;
         }
-
         .iq-logo {
-          color: var(--text);
-          font-size: 25px;
+          color: #fff;
+          font-size: 26px;
           font-weight: 900;
           letter-spacing: -1.5px;
           text-decoration: none;
           white-space: nowrap;
         }
-
-        .iq-logo span {
-          color: var(--cyan);
-          text-shadow: 0 0 18px rgba(0, 190, 220, 0.25);
-        }
-
+        .iq-logo span { color: var(--cyan); text-shadow: 0 0 25px #4deaff; }
         .iq-logo small {
           display: block;
-          margin-top: 2px;
-          color: var(--subtle);
+          margin-top: 3px;
+          color: #71859f;
           font-size: 8px;
-          font-weight: 700;
           letter-spacing: 3px;
         }
-
-        .iq-nav-links,
-        .iq-nav-actions {
+        .nav-links, .nav-actions {
           display: flex;
           align-items: center;
-          gap: 26px;
+          gap: 25px;
         }
-
-        .iq-nav-links a,
-        .iq-login {
-          color: var(--muted);
+        .nav-links a, .nav-login {
+          color: #b3c2d9;
           font-size: 13px;
           text-decoration: none;
-          transition: color 0.25s ease;
+          transition: .2s;
         }
-
-        .iq-nav-links a:hover,
-        .iq-login:hover {
-          color: var(--cyan);
-        }
-
-        .iq-nav-button {
+        .nav-links a:hover, .nav-login:hover { color: var(--cyan); }
+        .nav-button {
           padding: 12px 19px;
-          border: 1px solid var(--cyan);
+          border: 1px solid #66efff80;
           border-radius: 12px;
-          color: #ffffff;
-          background: linear-gradient(
-            120deg,
-            #087eaa,
-            #6842c2
-          );
-          box-shadow: 0 0 20px rgba(30, 150, 210, 0.13);
+          color: #eafcff;
+          background: linear-gradient(120deg, #087ba477, #7148a877);
+          box-shadow: 0 0 25px #26bfff20;
           font-size: 12px;
           font-weight: 800;
           text-decoration: none;
-          transition: 0.25s ease;
         }
 
-        .iq-nav-button:hover,
-        .iq-primary-button:hover {
-          transform: translateY(-2px);
-          box-shadow: 0 0 28px rgba(30, 170, 220, 0.3);
-        }
-
-        .iq-hero {
+        .hero {
           position: relative;
           display: grid;
-          grid-template-columns: minmax(0, 0.94fr) minmax(0, 1.06fr);
+          grid-template-columns: minmax(290px, .75fr) minmax(0, 1.5fr);
           align-items: center;
-          gap: 30px;
-          max-width: 1500px;
-          min-height: 690px;
+          gap: 35px;
+          max-width: 1650px;
+          min-height: 760px;
           margin: auto;
-          padding: 70px 5vw 90px;
+          padding: 65px 4vw 100px;
         }
-
-        .iq-hero-grid {
+        .hero-grid {
           position: absolute;
           inset: 0;
           pointer-events: none;
-          opacity: 0.25;
+          opacity: .24;
           background-image:
-            linear-gradient(rgba(99, 185, 255, 0.08) 1px, transparent 1px),
-            linear-gradient(90deg, rgba(99, 185, 255, 0.08) 1px, transparent 1px);
-          background-size: 58px 58px;
+            linear-gradient(#68cfff12 1px, transparent 1px),
+            linear-gradient(90deg, #68cfff12 1px, transparent 1px);
+          background-size: 48px 48px;
           mask-image: linear-gradient(to bottom, black, transparent 90%);
         }
-
-        .iq-hero-copy {
-          position: relative;
-          z-index: 3;
-          max-width: 650px;
-        }
-
-        .iq-overline,
-        .iq-eyebrow {
+        .hero-copy { position: relative; z-index: 2; }
+        .overline, .eyebrow {
           color: var(--cyan);
           font-size: 10px;
-          font-weight: 800;
-          letter-spacing: 2.5px;
+          font-weight: 900;
+          letter-spacing: 2px;
         }
-
-        .iq-overline {
-          display: flex;
-          align-items: center;
-          gap: 10px;
-          margin-bottom: 35px;
-        }
-
-        .iq-live-dot,
-        .iq-card-pulse {
+        .overline { display: flex; align-items: center; gap: 10px; margin-bottom: 35px; }
+        .live-dot, .status-dot {
+          display: inline-block;
           width: 7px;
           height: 7px;
           border-radius: 50%;
-          background: #64cfa5;
-          box-shadow: 0 0 15px #64cfa5;
-          animation: pulse 2s infinite;
+          background: #61f5c2;
+          box-shadow: 0 0 15px #61f5c2;
+          animation: pulse 1.8s infinite;
         }
-
-        .iq-slide-number {
-          margin-bottom: 18px;
-          color: var(--subtle);
+        .slide-number {
+          margin-bottom: 17px;
+          color: #7588a5;
           font-family: monospace;
           font-size: 11px;
           letter-spacing: 2px;
         }
-
-        .iq-copy-transition {
-          animation: copyIn 0.8s ease both;
-        }
-
-        .iq-copy-transition h1 {
-          margin: 15px 0 22px;
-          color: var(--text);
-          font-size: clamp(42px, 5vw, 72px);
+        .copy-animation { animation: copyIn .7s ease both; }
+        h1 {
+          margin: 15px 0 20px;
+          color: #fff;
+          font-size: clamp(40px, 4vw, 65px);
           font-weight: 900;
           letter-spacing: -3px;
-          line-height: 1.03;
+          line-height: 1.04;
         }
-
-        .iq-copy-transition h1 span {
+        h1 span {
           display: block;
-          max-width: 620px;
-          margin-top: 17px;
-          color: var(--muted);
-          font-size: clamp(19px, 2.1vw, 27px);
+          margin-top: 16px;
+          color: #9eacc9;
+          font-size: clamp(18px, 1.8vw, 25px);
           font-weight: 500;
-          letter-spacing: -0.5px;
+          letter-spacing: -.5px;
           line-height: 1.35;
         }
-
-        .iq-description {
-          max-width: 540px;
-          color: var(--muted);
-          font-size: 15px;
-          line-height: 1.9;
+        .description {
+          max-width: 510px;
+          color: #a0b0c9;
+          font-size: 14px;
+          line-height: 1.85;
         }
-
-        .iq-slide-meta {
-          display: flex;
-          flex-wrap: wrap;
-          gap: 36px;
-          margin-top: 30px;
-        }
-
-        .iq-slide-meta div {
-          display: grid;
-          gap: 7px;
-        }
-
-        .iq-slide-meta span {
-          color: var(--subtle);
-          font-size: 9px;
-          font-weight: 800;
-          letter-spacing: 1.5px;
-        }
-
-        .iq-slide-meta strong {
-          color: var(--text);
-          font-size: 13px;
-        }
-
-        .iq-hero-buttons {
-          display: flex;
-          flex-wrap: wrap;
-          gap: 13px;
-          margin-top: 34px;
-        }
-
-        .iq-primary-button,
-        .iq-secondary-button {
+        .meta { display: flex; flex-wrap: wrap; gap: 28px; margin-top: 28px; }
+        .meta div { display: grid; gap: 7px; }
+        .meta small { color: #7588a5; font-size: 9px; letter-spacing: 1px; }
+        .meta strong { color: #e5f4ff; font-size: 12px; }
+        .hero-buttons { display: flex; flex-wrap: wrap; gap: 12px; margin-top: 30px; }
+        .primary-button, .secondary-button {
           display: inline-flex;
           align-items: center;
           justify-content: center;
-          gap: 18px;
-          min-height: 52px;
-          padding: 0 22px;
-          border-radius: 12px;
-          font-size: 12px;
-          font-weight: 800;
-          text-decoration: none;
-          transition: 0.25s ease;
-        }
-
-        .iq-primary-button {
-          color: #071321;
-          background: linear-gradient(110deg, #76eaff, #9b9cff);
-          box-shadow: 0 8px 35px rgba(70, 190, 255, 0.2);
-        }
-
-        .iq-primary-button span {
-          font-size: 18px;
-        }
-
-        .iq-secondary-button {
-          border: 1px solid var(--border);
-          color: var(--text);
-          background: var(--surface);
-        }
-
-        .iq-secondary-button:hover {
-          border-color: var(--cyan);
-          color: var(--cyan);
-        }
-
-        .iq-slide-controls {
-          display: flex;
-          align-items: center;
-          gap: 13px;
-          margin-top: 48px;
-        }
-
-        .iq-slide-controls > button {
-          display: grid;
-          width: 36px;
-          height: 36px;
-          place-items: center;
-          border: 1px solid var(--border);
-          border-radius: 50%;
-          color: var(--text);
-          background: var(--surface);
-          cursor: pointer;
-          transition: 0.2s ease;
-        }
-
-        .iq-slide-controls > button:hover {
-          border-color: var(--cyan);
-          color: var(--cyan);
-        }
-
-        .iq-slide-dots {
-          display: flex;
-          gap: 7px;
-        }
-
-        .iq-slide-dots button {
-          width: 18px;
-          height: 4px;
-          padding: 0;
-          border: 0;
-          border-radius: 5px;
-          background: var(--subtle);
-          cursor: pointer;
-          transition: 0.3s ease;
-        }
-
-        .iq-slide-dots button.active {
-          width: 38px;
-          background: var(--cyan);
-          box-shadow: 0 0 12px rgba(97, 233, 255, 0.4);
-        }
-
-        .iq-slide-controls > .iq-pause {
-          margin-left: 6px;
+          gap: 15px;
+          min-height: 49px;
+          padding: 0 18px;
+          border-radius: 11px;
           font-size: 11px;
+          font-weight: 900;
+          text-decoration: none;
+          transition: .25s;
+        }
+        .primary-button {
+          color: #04111c;
+          background: linear-gradient(110deg, #7df5ff, #a4a1ff);
+          box-shadow: 0 8px 35px #46beff38;
+        }
+        .primary-button:hover { transform: translateY(-3px); box-shadow: 0 0 35px #61e9ff70; }
+        .secondary-button { border: 1px solid #a5bee144; color: #d9e7fa; background: #101a30aa; }
+        .secondary-button:hover { border-color: var(--cyan); color: var(--cyan); }
+        .slide-controls { display: flex; gap: 8px; margin-top: 35px; }
+        .slide-controls button {
+          padding: 9px 12px;
+          border: 1px solid #ffffff20;
+          border-radius: 8px;
+          color: #879ab5;
+          background: #111a2c;
+          cursor: pointer;
+          font-size: 10px;
+        }
+        .slide-controls button.selected {
+          border-color: var(--cyan);
+          color: var(--cyan);
+          box-shadow: 0 0 15px #61e9ff28;
         }
 
-        .iq-hero-visual {
-          position: relative;
-          display: grid;
-          min-width: 0;
-          min-height: 460px;
-          place-items: center;
-          perspective: 1000px;
-        }
-
-        .iq-image-frame {
+        .world {
           position: relative;
           z-index: 2;
-          width: min(100%, 660px);
-          aspect-ratio: 3 / 2;
-          overflow: hidden;
-          border: 1px solid var(--border);
-          border-radius: 26px;
-          background: var(--surface-solid);
-          box-shadow:
-            0 30px 90px rgba(0, 0, 0, 0.12),
-            0 0 55px var(--hero-glow);
-          transform: rotateY(-5deg) rotateX(2deg);
-          animation: imageFloat 7s ease-in-out infinite;
+          min-width: 0;
+          padding: 17px;
+          border: 1px solid #75dfff4a;
+          border-radius: 23px;
+          background:
+            radial-gradient(ellipse at 50% 0%, #2d4d8c66, transparent 55%),
+            linear-gradient(145deg, #0d1930f2, #080d1cf5);
+          box-shadow: 0 30px 100px #0009, 0 0 65px #28c9ff1a, inset 0 0 45px #4ccaff0a;
+          backdrop-filter: blur(20px);
+          animation: worldFloat 7s ease-in-out infinite;
         }
-
-        .iq-slide-image {
-          position: absolute;
-          inset: 0;
-          opacity: 0;
-          transform: scale(1.045);
-          transition:
-            opacity 1.25s ease,
-            transform 7.5s ease;
-        }
-
-        .iq-slide-image.visible {
-          opacity: 1;
-          transform: scale(1);
-        }
-
-        .iq-course-image {
-          object-fit: contain;
-          padding: 10px;
-        }
-
-        .iq-orbit {
-          position: absolute;
-          border: 1px solid var(--border);
-          border-radius: 50%;
-          pointer-events: none;
-        }
-
-        .iq-orbit-one {
-          width: 115%;
-          aspect-ratio: 1;
-          animation: orbit 32s linear infinite;
-        }
-
-        .iq-orbit-two {
-          width: 135%;
-          aspect-ratio: 1;
-          border-color: rgba(159, 122, 255, 0.2);
-          animation: orbit 45s linear infinite reverse;
-        }
-
-        .iq-floating-card {
-          position: absolute;
-          z-index: 4;
+        .world-heading, .world-footer, .world-controls {
           display: flex;
           align-items: center;
+          justify-content: space-between;
+          gap: 10px;
+        }
+        .world-heading {
+          padding: 3px 4px 15px;
+          color: #9ab0d0;
+          font-family: monospace;
+          font-size: 9px;
+          letter-spacing: 1px;
+        }
+        .world-heading > div { display: flex; align-items: center; gap: 9px; }
+        .world-time { color: var(--cyan); }
+        .world-title {
+          display: flex;
+          justify-content: space-between;
+          align-items: center;
           gap: 12px;
-          padding: 13px 17px;
-          border: 1px solid var(--border);
-          border-radius: 14px;
-          color: var(--text);
-          background: var(--surface-solid);
-          box-shadow: var(--card-shadow, 0 15px 45px rgba(0, 0, 0, 0.12));
-          backdrop-filter: blur(15px);
-          animation: cardFloat 5s ease-in-out infinite;
+          padding: 13px 15px;
+          border: 1px solid #ffffff12;
+          border-radius: 10px;
+          background: #ffffff06;
         }
+        .world-title span { color: #8ba1bf; font-size: 9px; letter-spacing: 1.4px; }
+        .world-title strong { color: var(--cyan); font-size: 10px; letter-spacing: 1px; }
 
-        .iq-floating-card small,
-        .iq-floating-card strong {
+        .three-scenes {
+          display: grid;
+          grid-template-columns: .92fr 1.12fr 1.12fr;
+          gap: 10px;
+          margin-top: 13px;
+        }
+        .scene {
+          position: relative;
+          display: flex;
+          flex-direction: column;
+          min-width: 0;
+          min-height: 330px;
+          overflow: hidden;
+          padding: 11px;
+          border: 1px solid #83caff2b;
+          border-radius: 13px;
+          background: linear-gradient(160deg, #122441dd, #080f20f5);
+          box-shadow: inset 0 0 35px #43bfff0a;
+        }
+        .scene-label {
+          display: flex;
+          align-items: center;
+          gap: 8px;
+          color: #a6b9d4;
+          font-size: 9px;
+          font-weight: 900;
+          letter-spacing: 1px;
+        }
+        .scene-label span { color: var(--cyan); font-family: monospace; }
+        .keyboard { display: grid; grid-template-columns: repeat(5, 1fr); gap: 5px; margin-top: auto; margin-bottom: auto; }
+        .key {
+          display: grid;
+          min-height: 29px;
+          place-items: center;
+          border: 1px solid #86caff24;
+          border-radius: 5px;
+          color: #8299b9;
+          background: linear-gradient(145deg, #263a59, #101c32);
+          font-family: monospace;
+          font-size: 10px;
+          box-shadow: 0 3px 0 #050a15;
+          transition: .12s;
+        }
+        .key-active {
+          color: #06121d;
+          border-color: #9ffaff;
+          background: linear-gradient(145deg, #b8ffff, #4bcfff);
+          box-shadow: 0 0 17px #48dfff, 0 0 30px #48dfff66;
+          transform: translateY(2px);
+        }
+        .hologram-hand {
+          position: absolute;
+          top: 38%;
+          left: 50%;
+          color: #91eaff;
+          font-size: 42px;
+          opacity: .22;
+          text-shadow: 0 0 30px #57dfff;
+          animation: handMove 2.4s ease-in-out infinite;
+          pointer-events: none;
+        }
+        .scene-status {
+          display: flex;
+          align-items: center;
+          gap: 7px;
+          margin-top: auto;
+          padding-top: 12px;
+          color: #829ab9;
+          font-size: 8px;
+          letter-spacing: .5px;
+        }
+        .status-dot { width: 5px; height: 5px; }
+
+        .code-window, .browser {
+          flex: 1;
+          min-height: 0;
+          margin-top: 13px;
+          overflow: hidden;
+          border: 1px solid #6b9dcf38;
+          border-radius: 8px;
+          background: #060b16;
+        }
+        .window-bar, .browser-bar {
+          display: flex;
+          align-items: center;
+          justify-content: space-between;
+          gap: 6px;
+          padding: 9px 8px;
+          border-bottom: 1px solid #ffffff12;
+          color: #7e94b4;
+          font-size: 8px;
+        }
+        .window-bar > span:last-child { color: #65f3c1; }
+        .window-dots { display: flex; gap: 4px; }
+        .window-dots i {
+          width: 6px;
+          height: 6px;
+          border-radius: 50%;
+          background: #ff6d8b;
+        }
+        .window-dots i:nth-child(2) { background: #ffc96a; }
+        .window-dots i:nth-child(3) { background: #58e6b5; }
+        pre {
+          margin: 0;
+          padding: 12px 9px;
+          color: #a4f0e2;
+          font-size: clamp(7px, .72vw, 10px);
+          line-height: 1.85;
+          white-space: pre-wrap;
+          overflow-wrap: anywhere;
+        }
+        .cursor { color: #fff; animation: blink .8s infinite; }
+
+        .browser { display: flex; flex-direction: column; }
+        .site-preview {
+          flex: 1;
+          min-height: 0;
+          padding: 10px;
+          background: linear-gradient(145deg, #10234a, #11152d);
+        }
+        .preview-nav {
+          display: flex;
+          align-items: center;
+          justify-content: space-between;
+          gap: 5px;
+          color: #e8f6ff;
+          font-size: 8px;
+        }
+        .preview-nav b { font-size: 10px; }
+        .preview-nav b span { color: var(--cyan); }
+        .preview-nav small { color: #91a7c7; font-size: 6px; }
+        .preview-hero {
+          position: relative;
+          min-height: 145px;
+          margin-top: 14px;
+          padding: 13px 9px;
+          overflow: hidden;
+          border: 1px solid #8bdfff26;
+          border-radius: 8px;
+          background: radial-gradient(circle at 80% 30%, #5d42b577, transparent 45%), #101b38;
+          animation: revealSite .9s ease both;
+        }
+        .preview-hero > span { display: block; color: var(--cyan); font-size: 6px; letter-spacing: 1px; }
+        .preview-hero > strong {
           display: block;
+          margin-top: 9px;
+          color: white;
+          font-size: clamp(15px, 1.5vw, 24px);
+          line-height: 1.05;
         }
+        .preview-glow {
+          position: absolute;
+          top: 22px;
+          right: 12px;
+          color: #a98aff;
+          font-size: 45px;
+          text-shadow: 0 0 25px #a98aff;
+          animation: pulse 2s infinite;
+        }
+        .preview-button {
+          display: inline-block;
+          margin-top: 12px;
+          padding: 7px 9px;
+          border-radius: 5px;
+          color: #061321;
+          background: linear-gradient(100deg, #7df5ff, #b39aff);
+          font-size: 7px;
+          font-weight: 900;
+        }
+        .preview-cards { display: flex; gap: 6px; margin-top: 8px; }
+        .preview-cards i {
+          display: grid;
+          flex: 1;
+          height: 33px;
+          place-items: center;
+          border: 1px solid #80dfff30;
+          border-radius: 5px;
+          color: var(--cyan);
+          background: #ffffff09;
+          font-size: 14px;
+        }
+        .building {
+          display: flex;
+          height: 100%;
+          flex-direction: column;
+          align-items: center;
+          justify-content: center;
+          gap: 12px;
+          color: #a9bad5;
+          font-size: 8px;
+        }
+        .building-icon { color: var(--cyan); font-size: 30px; animation: pulse 1.5s infinite; }
+        .build-line { width: 80%; height: 5px; border-radius: 10px; background: linear-gradient(90deg, #61e9ff, #a78bfa); animation: build 2s infinite alternate; }
+        .build-line.short { width: 50%; animation-delay: .4s; }
+        .build-boxes { display: flex; gap: 7px; width: 80%; }
+        .build-boxes i { flex: 1; height: 30px; border: 1px solid #67e9ff77; border-radius: 5px; animation: pulse 1.5s infinite; }
+        .build-boxes i:nth-child(2) { animation-delay: .3s; }
+        .build-boxes i:nth-child(3) { animation-delay: .6s; }
+        .browser-ready { box-shadow: 0 0 22px #4edfff20; }
 
-        .iq-floating-card small {
-          margin-bottom: 5px;
-          color: var(--subtle);
+        .world-progress { margin-top: 16px; }
+        .progress-track { height: 4px; overflow: hidden; border-radius: 5px; background: #ffffff16; }
+        .progress-track div {
+          height: 100%;
+          border-radius: 5px;
+          background: linear-gradient(90deg, #55eaff, #9b83ff);
+          box-shadow: 0 0 15px #55eaff;
+          transition: width .1s linear;
+        }
+        .world-footer { margin-top: 8px; color: #7186a4; font-family: monospace; font-size: 7px; letter-spacing: .5px; }
+        .world-controls { justify-content: flex-end; margin-top: 12px; }
+        .world-controls button {
+          padding: 7px 10px;
+          border: 1px solid #83caff30;
+          border-radius: 7px;
+          color: #a7bdd8;
+          background: #ffffff08;
+          cursor: pointer;
+          font-size: 9px;
+        }
+        .world-controls button:hover { color: var(--cyan); border-color: var(--cyan); }
+
+        .hero-bottom {
+          position: absolute;
+          right: 4vw;
+          bottom: 25px;
+          left: 4vw;
+          display: flex;
+          gap: 22px;
+          color: #7186a2;
+          font-family: monospace;
           font-size: 8px;
           letter-spacing: 1px;
         }
 
-        .iq-floating-card strong {
-          color: var(--text);
-          font-size: 11px;
-        }
-
-        .iq-card-top {
-          top: 5%;
-          left: -3%;
-        }
-
-        .iq-card-bottom {
-          right: -2%;
-          bottom: 5%;
-          animation-delay: -2.5s;
-        }
-
-        .iq-card-icon {
-          color: var(--cyan);
-          font-size: 26px;
-        }
-
-        .iq-hero-bottom {
-          position: absolute;
-          right: 5vw;
-          bottom: 25px;
-          left: 5vw;
-          display: flex;
-          align-items: center;
-          gap: 25px;
-          color: var(--subtle);
-          font-family: monospace;
-          font-size: 9px;
-          letter-spacing: 1.2px;
-        }
-
-        .iq-scroll-label {
-          margin-left: auto;
-          color: var(--muted);
-        }
-
-        .iq-directions {
-          max-width: 1500px;
-          margin: auto;
-          padding: 95px 5vw 110px;
-        }
-
-        .iq-section-heading {
-          display: flex;
-          align-items: end;
-          justify-content: space-between;
-          gap: 20px;
-          margin-bottom: 35px;
-        }
-
-        .iq-section-heading h2 {
-          margin-top: 12px;
-          color: var(--text);
-          font-size: clamp(30px, 4vw, 47px);
-          letter-spacing: -1.8px;
-        }
-
-        .iq-section-heading h2 span {
-          color: var(--cyan);
-        }
-
-        .iq-all-courses {
-          color: var(--cyan);
-          font-size: 12px;
-          font-weight: 800;
-          text-decoration: none;
-        }
-
-        .iq-direction-grid {
-          display: grid;
-          grid-template-columns: repeat(4, minmax(0, 1fr));
-          gap: 18px;
-        }
-
-        .iq-direction-card {
+        .directions { max-width: 1500px; margin: auto; padding: 85px 5vw 100px; }
+        .section-heading { display: flex; align-items: end; justify-content: space-between; gap: 20px; margin-bottom: 30px; }
+        .section-heading h2 { margin-top: 12px; color: #f1f6ff; font-size: clamp(30px, 4vw, 46px); letter-spacing: -1.5px; }
+        .section-heading h2 span { color: var(--cyan); }
+        .section-heading > a { color: var(--cyan); font-size: 12px; font-weight: 800; text-decoration: none; }
+        .direction-grid { display: grid; grid-template-columns: repeat(4, minmax(0, 1fr)); gap: 17px; }
+        .direction-card {
           overflow: hidden;
-          border: 1px solid var(--border);
-          border-radius: 18px;
-          color: var(--text);
-          background: var(--surface);
+          border: 1px solid #81addc28;
+          border-radius: 17px;
+          color: inherit;
+          background: #0d182cbb;
           text-decoration: none;
-          box-shadow: 0 5px 25px rgba(30, 50, 80, 0.04);
-          transition: 0.35s ease;
+          transition: .35s;
         }
-
-        .iq-direction-card:hover {
-          border-color: var(--cyan);
-          box-shadow: 0 15px 40px var(--hero-glow);
-          transform: translateY(-7px);
-        }
-
-        .iq-direction-image {
+        .direction-card:hover { border-color: #61e9ff88; transform: translateY(-7px); box-shadow: 0 15px 40px #14aae622; }
+        .card-art {
           position: relative;
-          aspect-ratio: 3 / 2;
+          display: grid;
+          height: 155px;
+          place-items: center;
           overflow: hidden;
-          background: var(--surface-solid);
+          background: radial-gradient(circle, #2c70a777, transparent 60%), #0b1429;
         }
-
-        .iq-direction-image :global(img) {
-          transition: transform 0.7s ease;
-        }
-
-        .iq-direction-card:hover .iq-direction-image :global(img) {
-          transform: scale(1.06);
-        }
-
-        .iq-direction-number {
+        .card-art::before, .card-art::after {
           position: absolute;
-          top: 12px;
-          left: 12px;
-          z-index: 2;
-          padding: 6px 9px;
-          border: 1px solid rgba(255, 255, 255, 0.3);
-          border-radius: 7px;
-          color: white;
-          background: rgba(5, 12, 25, 0.72);
-          font-family: monospace;
-          font-size: 10px;
+          width: 150px;
+          height: 150px;
+          border: 1px solid #67dfff44;
+          border-radius: 50%;
+          content: "";
+          animation: orbit 15s linear infinite;
         }
+        .card-art::after { width: 110px; height: 110px; border-color: #ad8aff55; animation-direction: reverse; }
+        .card-art > span { position: absolute; top: 12px; left: 13px; color: #8da7c6; font-family: monospace; font-size: 10px; }
+        .card-art > strong { z-index: 1; color: var(--cyan); font-size: 55px; text-shadow: 0 0 30px #61e9ff; animation: cardFloat 4s infinite; }
+        .card-math .card-art { background: radial-gradient(circle, #7953c477, transparent 65%), #10102b; }
+        .card-physics .card-art { background: radial-gradient(circle, #197b8d77, transparent 65%), #081b2a; }
+        .card-ai-agents .card-art { background: radial-gradient(circle, #633da977, transparent 65%), #10102c; }
+        .card-info { display: flex; align-items: center; justify-content: space-between; padding: 17px; }
+        .card-info h3 { color: #f1f6ff; font-size: 15px; }
+        .card-info p { margin-top: 6px; color: #8da1bd; font-size: 10px; }
+        .card-info > span { color: var(--cyan); font-size: 21px; }
 
-        .iq-direction-info {
-          display: flex;
-          align-items: center;
-          justify-content: space-between;
-          padding: 17px;
-        }
-
-        .iq-direction-info h3 {
-          color: var(--text);
-          font-size: 16px;
-        }
-
-        .iq-direction-info p {
-          margin-top: 6px;
-          color: var(--muted);
-          font-size: 11px;
-        }
-
-        .iq-direction-arrow {
-          color: var(--cyan);
-          font-size: 21px;
-        }
-
-        .iq-final-banner {
+        .final-banner {
           display: flex;
           align-items: center;
           justify-content: space-between;
           gap: 25px;
           max-width: 1400px;
-          margin: 0 auto 70px;
-          padding: 40px;
-          border: 1px solid var(--border);
-          border-radius: 24px;
-          color: var(--text);
-          background:
-            radial-gradient(
-              circle at 90% 30%,
-              rgba(105, 88, 220, 0.12),
-              transparent 40%
-            ),
-            var(--surface);
-          box-shadow: 0 10px 40px rgba(30, 50, 80, 0.05);
+          margin: 0 auto 65px;
+          padding: 38px;
+          border: 1px solid #61e9ff38;
+          border-radius: 22px;
+          background: radial-gradient(circle at 90% 30%, #6958dc33, transparent 40%), linear-gradient(120deg, #0d1b32, #10152b);
         }
-
-        .iq-final-banner h2 {
-          margin: 12px 0;
-          color: var(--text);
-          font-size: clamp(24px, 3vw, 36px);
-        }
-
-        .iq-final-banner > div > p:last-child {
-          color: var(--muted);
-          font-size: 13px;
-        }
-
-        .iq-final-banner > a {
+        .final-banner h2 { margin: 12px 0; color: white; font-size: clamp(23px, 3vw, 35px); }
+        .final-banner p:last-child { color: #9aacc4; font-size: 13px; }
+        .final-banner > a {
           flex-shrink: 0;
           padding: 15px 20px;
-          border-radius: 12px;
+          border-radius: 10px;
           color: #071321;
           background: var(--cyan);
-          font-size: 12px;
+          font-size: 11px;
           font-weight: 900;
           text-decoration: none;
-          transition: 0.2s ease;
         }
-
-        .iq-final-banner > a:hover {
-          transform: translateY(-2px);
-          box-shadow: 0 8px 24px var(--hero-glow);
-        }
-
-        .iq-footer {
+        .footer {
           display: flex;
           align-items: center;
           justify-content: space-between;
           gap: 20px;
           padding: 28px 5vw;
-          border-top: 1px solid var(--border);
-          color: var(--muted);
+          border-top: 1px solid #ffffff16;
+          color: #7e91aa;
           font-size: 11px;
         }
+        .footer .iq-logo { font-size: 19px; }
+        .footer a:last-child { color: #9db4d0; text-decoration: none; }
 
-        .iq-footer .iq-logo {
-          font-size: 19px;
+        @keyframes pulse { 0%,100% { opacity: 1; } 50% { opacity: .35; } }
+        @keyframes blink { 50% { opacity: 0; } }
+        @keyframes copyIn { from { opacity: 0; transform: translateY(15px); } to { opacity: 1; transform: translateY(0); } }
+        @keyframes worldFloat { 0%,100% { transform: translateY(0); } 50% { transform: translateY(-7px); } }
+        @keyframes cardFloat { 0%,100% { transform: translateY(0); } 50% { transform: translateY(-8px); } }
+        @keyframes handMove { 0%,100% { transform: translate(-50%,0); } 50% { transform: translate(-35%,10px); } }
+        @keyframes orbit { to { transform: rotate(360deg); } }
+        @keyframes build { from { opacity: .3; transform: scaleX(.55); } to { opacity: 1; transform: scaleX(1); } }
+        @keyframes revealSite { from { opacity: 0; transform: translateY(10px) scale(.96); } to { opacity: 1; transform: translateY(0) scale(1); } }
+        @keyframes ambientMove { to { transform: translate(80px,50px) scale(1.2); } }
+
+        @media (max-width: 1100px) {
+          .hero { grid-template-columns: 1fr; gap: 35px; }
+          .hero-copy { max-width: 850px; }
+          .world { max-width: 100%; }
+          .direction-grid { grid-template-columns: repeat(2, minmax(0, 1fr)); }
         }
-
-        .iq-footer a:last-child {
-          color: var(--muted);
-          text-decoration: none;
+        @media (max-width: 700px) {
+          .iq-nav { flex-wrap: wrap; padding: 16px 5vw; }
+          .nav-links { order: 3; width: 100%; justify-content: space-between; gap: 8px; }
+          .nav-links a { font-size: 10px; }
+          .nav-actions { gap: 10px; }
+          .nav-button { padding: 10px; font-size: 10px; }
+          .hero { padding: 40px 4vw 90px; }
+          h1 { font-size: clamp(39px, 10vw, 58px); }
+          .world { padding: 10px; }
+          .three-scenes { grid-template-columns: 1fr; }
+          .scene { min-height: 230px; }
+          .keyboard { grid-template-columns: repeat(10, 1fr); }
+          .key { min-height: 27px; }
+          .code-window { min-height: 210px; }
+          .browser { min-height: 260px; }
+          pre { font-size: 10px; }
+          .preview-hero { min-height: 150px; }
+          .hero-bottom { flex-wrap: wrap; gap: 9px 15px; }
+          .world-title { align-items: flex-start; flex-direction: column; }
+          .world-footer { font-size: 6px; }
+          .directions { padding: 60px 5vw; }
+          .section-heading { align-items: flex-start; flex-direction: column; }
+          .direction-grid { gap: 11px; }
+          .card-art { height: 120px; }
+          .card-info { padding: 12px; }
+          .card-info h3 { font-size: 12px; }
+          .final-banner { flex-direction: column; align-items: flex-start; margin: 0 5vw 40px; padding: 24px; }
+          .footer { flex-wrap: wrap; }
         }
-
-        .iq-footer a:last-child:hover {
-          color: var(--cyan);
-        }
-
-        @keyframes copyIn {
-          from {
-            opacity: 0;
-            transform: translateY(15px);
-          }
-          to {
-            opacity: 1;
-            transform: translateY(0);
-          }
-        }
-
-        @keyframes imageFloat {
-          0%, 100% {
-            transform: rotateY(-5deg) rotateX(2deg) translateY(0);
-          }
-          50% {
-            transform: rotateY(-2deg) rotateX(1deg) translateY(-9px);
-          }
-        }
-
-        @keyframes cardFloat {
-          0%, 100% {
-            transform: translateY(0);
-          }
-          50% {
-            transform: translateY(-9px);
-          }
-        }
-
-        @keyframes orbit {
-          to {
-            transform: rotate(360deg);
-          }
-        }
-
-        @keyframes pulse {
-          0%, 100% {
-            opacity: 1;
-          }
-          50% {
-            opacity: 0.4;
-          }
-        }
-
-        @media (max-width: 1050px) {
-          .iq-hero {
-            grid-template-columns: 1fr 1fr;
-            gap: 10px;
-          }
-
-          .iq-direction-grid {
-            grid-template-columns: repeat(2, minmax(0, 1fr));
-          }
-
-          .iq-card-top {
-            left: 0;
-          }
-
-          .iq-card-bottom {
-            right: 0;
-          }
-        }
-
-        @media (max-width: 760px) {
-          .iq-nav {
-            flex-wrap: wrap;
-            padding: 17px 5vw;
-          }
-
-          .iq-nav-links {
-            order: 3;
-            width: 100%;
-            justify-content: space-between;
-            gap: 10px;
-          }
-
-          .iq-nav-links a {
-            font-size: 11px;
-          }
-
-          .iq-nav-actions {
-            gap: 12px;
-          }
-
-          .iq-nav-button {
-            padding: 10px 12px;
-            font-size: 10px;
-          }
-
-          .iq-hero {
-            grid-template-columns: 1fr;
-            gap: 30px;
-            padding-top: 45px;
-            padding-bottom: 95px;
-          }
-
-          .iq-overline {
-            margin-bottom: 24px;
-          }
-
-          .iq-copy-transition h1 {
-            font-size: clamp(39px, 11vw, 58px);
-          }
-
-          .iq-hero-visual {
-            min-height: auto;
-            padding: 20px 0 35px;
-          }
-
-          .iq-image-frame {
-            width: 100%;
-            transform: none;
-          }
-
-          .iq-orbit {
-            width: 115%;
-          }
-
-          .iq-floating-card {
-            padding: 10px 12px;
-          }
-
-          .iq-card-top {
-            top: 0;
-            left: -5px;
-          }
-
-          .iq-card-bottom {
-            right: -5px;
-            bottom: 0;
-          }
-
-          .iq-floating-card strong {
-            font-size: 9px;
-          }
-
-          .iq-hero-bottom {
-            flex-wrap: wrap;
-            gap: 9px 16px;
-            bottom: 22px;
-            font-size: 8px;
-          }
-
-          .iq-scroll-label {
-            display: none;
-          }
-
-          .iq-directions {
-            padding-top: 65px;
-            padding-bottom: 70px;
-          }
-
-          .iq-section-heading {
-            align-items: start;
-            flex-direction: column;
-          }
-
-          .iq-direction-grid {
-            grid-template-columns: 1fr 1fr;
-            gap: 12px;
-          }
-
-          .iq-direction-info {
-            padding: 12px;
-          }
-
-          .iq-direction-info h3 {
-            font-size: 13px;
-          }
-
-          .iq-direction-info p {
-            font-size: 9px;
-          }
-
-          .iq-final-banner {
-            flex-direction: column;
-            align-items: start;
-            margin: 0 5vw 45px;
-            padding: 25px;
-          }
-
-          .iq-footer {
-            flex-wrap: wrap;
-          }
-        }
-
         @media (max-width: 420px) {
-          .iq-nav-links {
-            flex-wrap: wrap;
-            justify-content: flex-start;
-          }
-
-          .iq-direction-grid {
-            grid-template-columns: 1fr;
-          }
-
-          .iq-slide-meta {
-            gap: 20px;
-          }
-
-          .iq-hero-buttons {
-            flex-direction: column;
-          }
-
-          .iq-primary-button,
-          .iq-secondary-button {
-            width: 100%;
-          }
+          .direction-grid { grid-template-columns: 1fr; }
+          .nav-links { flex-wrap: wrap; justify-content: flex-start; }
+          .hero-buttons { flex-direction: column; }
+          .primary-button, .secondary-button { width: 100%; }
+          .world-heading { font-size: 7px; }
         }
-
         @media (prefers-reduced-motion: reduce) {
-          .iq-home *,
-          .iq-home *::before,
-          .iq-home *::after {
-            animation-duration: 0.01ms !important;
+          .iq-home *, .iq-home *::before, .iq-home *::after {
+            animation-duration: .01ms !important;
             animation-iteration-count: 1 !important;
             scroll-behavior: auto !important;
-            transition-duration: 0.01ms !important;
+            transition-duration: .01ms !important;
           }
         }
       `}</style>
