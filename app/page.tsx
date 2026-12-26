@@ -263,10 +263,10 @@ export default function Home() {
         </Link>
 
         <div className="nav-links">
-          <Link href="/courses">Направления</Link>
-          <Link href="/teachers">Тьюторы</Link>
-          <Link href="/conference">Конференции</Link>
-        </div>
+          <Link href="/courses">{tx.directions || "Направления"}</Link>
+<Link href="/teachers">{tx.tutors || "Тьюторы"}</Link>
+<Link href="/conference">{tx.conferences || "Конференции"}</Link>
+</div>
 
         <div className="nav-actions">
           {!loading && (
