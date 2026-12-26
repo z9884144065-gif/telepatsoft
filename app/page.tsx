@@ -306,10 +306,10 @@ export default function Home() {
         <div className="nav-actions">
           {!loading && (
             user ? (
-              <Link href="/dashboard" className="nav-button">Личный кабинет ↗</Link>
-            ) : (
-              <>
-                <Link href="/login" className="nav-login">Войти</Link>
+             <Link href="/dashboard" className="nav-button">{tx.cabinet} ↗</Link>
+) : (
+  <>
+    <Link href="/login" className="nav-login">{tx.login}</Link>
                 <Link href="/register" className="nav-button">Начать обучение ↗</Link>
               </>
             )
