@@ -1,3 +1,4 @@
+
 "use client";
 
 import {
@@ -10,7 +11,11 @@ import {
 
 export type Language = "ru" | "en" | "de" | "fr" | "ar" | "zh";
 
-const languages: { code: Language; label: string; flag: string }[] = [
+const languages: {
+  code: Language;
+  label: string;
+  flag: string;
+}[] = [
   { code: "ru", label: "Русский", flag: "🇷🇺" },
   { code: "en", label: "English", flag: "🇬🇧" },
   { code: "de", label: "Deutsch", flag: "🇩🇪" },
@@ -21,6 +26,7 @@ const languages: { code: Language; label: string; flag: string }[] = [
 
 const dictionaries: Record<Language, Record<string, string>> = {
   ru: {
+    language: "Язык",
     directions: "Направления",
     tutors: "Тьюторы",
     conferences: "Конференции",
@@ -34,11 +40,20 @@ const dictionaries: Record<Language, Record<string, string>> = {
     pause: "Пауза",
     resume: "Продолжить",
     restart: "С начала",
-    language: "Язык",
     lightTheme: "Светлая тема",
     darkTheme: "Тёмная тема",
+    programming: "Программирование",
+    aiAgents: "ИИ-агенты",
+    mathematics: "Математика",
+    physics: "Физика",
+    learnMore: "Подробнее",
+    projects: "Мои проекты",
+    achievements: "Достижения",
+    progress: "Мой прогресс",
+    welcome: "Добро пожаловать в IQ Academy",
   },
   en: {
+    language: "Language",
     directions: "Programs",
     tutors: "Tutors",
     conferences: "Conferences",
@@ -52,11 +67,20 @@ const dictionaries: Record<Language, Record<string, string>> = {
     pause: "Pause",
     resume: "Resume",
     restart: "Restart",
-    language: "Language",
     lightTheme: "Light theme",
     darkTheme: "Dark theme",
+    programming: "Programming",
+    aiAgents: "AI Agents",
+    mathematics: "Mathematics",
+    physics: "Physics",
+    learnMore: "Learn more",
+    projects: "My projects",
+    achievements: "Achievements",
+    progress: "My progress",
+    welcome: "Welcome to IQ Academy",
   },
   de: {
+    language: "Sprache",
     directions: "Lernbereiche",
     tutors: "Tutoren",
     conferences: "Konferenzen",
@@ -70,11 +94,20 @@ const dictionaries: Record<Language, Record<string, string>> = {
     pause: "Pause",
     resume: "Fortsetzen",
     restart: "Von vorne",
-    language: "Sprache",
     lightTheme: "Helles Design",
     darkTheme: "Dunkles Design",
+    programming: "Programmierung",
+    aiAgents: "KI-Agenten",
+    mathematics: "Mathematik",
+    physics: "Physik",
+    learnMore: "Mehr erfahren",
+    projects: "Meine Projekte",
+    achievements: "Erfolge",
+    progress: "Mein Fortschritt",
+    welcome: "Willkommen bei IQ Academy",
   },
   fr: {
+    language: "Langue",
     directions: "Programmes",
     tutors: "Tuteurs",
     conferences: "Conférences",
@@ -88,11 +121,20 @@ const dictionaries: Record<Language, Record<string, string>> = {
     pause: "Pause",
     resume: "Reprendre",
     restart: "Recommencer",
-    language: "Langue",
     lightTheme: "Thème clair",
     darkTheme: "Thème sombre",
+    programming: "Programmation",
+    aiAgents: "Agents IA",
+    mathematics: "Mathématiques",
+    physics: "Physique",
+    learnMore: "En savoir plus",
+    projects: "Mes projets",
+    achievements: "Réalisations",
+    progress: "Ma progression",
+    welcome: "Bienvenue à IQ Academy",
   },
   ar: {
+    language: "اللغة",
     directions: "المسارات التعليمية",
     tutors: "المعلمون",
     conferences: "المؤتمرات",
@@ -106,11 +148,20 @@ const dictionaries: Record<Language, Record<string, string>> = {
     pause: "إيقاف مؤقت",
     resume: "متابعة",
     restart: "من البداية",
-    language: "اللغة",
     lightTheme: "المظهر الفاتح",
     darkTheme: "المظهر الداكن",
+    programming: "البرمجة",
+    aiAgents: "وكلاء الذكاء الاصطناعي",
+    mathematics: "الرياضيات",
+    physics: "الفيزياء",
+    learnMore: "المزيد",
+    projects: "مشاريعي",
+    achievements: "الإنجازات",
+    progress: "تقدمي",
+    welcome: "مرحباً بك في IQ Academy",
   },
   zh: {
+    language: "语言",
     directions: "学习方向",
     tutors: "导师",
     conferences: "会议",
@@ -124,9 +175,17 @@ const dictionaries: Record<Language, Record<string, string>> = {
     pause: "暂停",
     resume: "继续",
     restart: "重新开始",
-    language: "语言",
     lightTheme: "浅色主题",
     darkTheme: "深色主题",
+    programming: "编程",
+    aiAgents: "人工智能代理",
+    mathematics: "数学",
+    physics: "物理",
+    learnMore: "了解更多",
+    projects: "我的项目",
+    achievements: "成就",
+    progress: "我的学习进度",
+    welcome: "欢迎来到 IQ Academy",
   },
 };
 
@@ -142,9 +201,7 @@ export function useLanguage() {
   const context = useContext(LanguageContext);
 
   if (!context) {
-    throw new Error(
-      "useLanguage must be used inside LanguageProvider"
-    );
+    throw new Error("useLanguage must be used inside LanguageProvider");
   }
 
   return context;
@@ -156,6 +213,7 @@ export default function LanguageProvider({
   children: ReactNode;
 }) {
   const [language, setLanguageState] = useState<Language>("ru");
+  const [ready, setReady] = useState(false);
 
   useEffect(() => {
     try {
@@ -174,18 +232,18 @@ export default function LanguageProvider({
     } catch {
       // Используем русский язык по умолчанию.
     }
+
+    setReady(true);
   }, []);
 
   useEffect(() => {
-    const isArabic = language === "ar";
-
     document.documentElement.lang = language;
-    document.documentElement.dir = isArabic ? "rtl" : "ltr";
+    document.documentElement.dir = language === "ar" ? "rtl" : "ltr";
 
     try {
       localStorage.setItem("iqacademy-language", language);
     } catch {
-      // Язык продолжит работать до перезагрузки.
+      // Выбранный язык останется активным до перезагрузки.
     }
   }, [language]);
 
@@ -198,17 +256,17 @@ export default function LanguageProvider({
   }
 
   return (
-    <LanguageContext.Provider
-      value={{ language, setLanguage, t }}
-    >
+    <LanguageContext.Provider value={{ language, setLanguage, t }}>
       {children}
 
       <div
         style={{
           position: "fixed",
           top: 16,
-          right: 16,
-          zIndex: 100,
+          right: language === "ar" ? "auto" : 16,
+          left: language === "ar" ? 16 : "auto",
+          zIndex: 1000,
+          direction: "ltr",
         }}
       >
         <label
