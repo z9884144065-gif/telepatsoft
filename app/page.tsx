@@ -185,6 +185,8 @@ const homeTranslations: Record<string, Record<string, string>> = {
   },
 };
 export default function Home() {
+    const { language } = useLanguage();
+  const tx = homeTranslations[language] || homeTranslations.ru;
   const [user, setUser] = useState<any>(null);
   const [loading, setLoading] = useState(true);
   const [activeSlide, setActiveSlide] = useState(0);
