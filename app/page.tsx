@@ -4,6 +4,7 @@
 import { useEffect, useState } from "react";
 import Link from "next/link";
 import { supabase } from "./lib/supabase";
+import { useLanguage } from "../components/LanguageProvider";
 
 const slides = [
   {
