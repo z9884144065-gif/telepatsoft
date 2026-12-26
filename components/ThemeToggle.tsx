@@ -3,41 +3,94 @@
 
 import { useEffect, useState } from "react";
 
+type Theme = "dark" | "light";
+
 export default function ThemeToggle() {
-  const [theme, setTheme] = useState<"dark" | "light">("dark");
+  const [theme, setTheme] = useState<Theme>("dark");
+  const [mounted, setMounted] = useState(false);
 
   useEffect(() => {
-    const savedTheme = localStorage.getItem("theme");
-    const initialTheme = savedTheme === "light" ? "light" : "dark";
+    let savedTheme: Theme = "dark";
 
-    setTheme(initialTheme);
+    try {
+      const stored = localStorage.getItem("theme");
+
+      if (stored === "light" || stored === "dark") {
+        savedTheme = stored;
+      }
+    } catch {
+      // Если хранилище недоступно, используем тёмную тему.
+    }
+
     document.documentElement.classList.toggle(
       "dark",
-      initialTheme === "dark"
+      savedTheme === "dark"
     );
+
+    document.documentElement.style.colorScheme = savedTheme;
+
+    setTheme(savedTheme);
+    setMounted(true);
   }, []);
 
   function toggleTheme() {
-    const nextTheme = theme === "dark" ? "light" : "dark";
-
-    setTheme(nextTheme);
+    const nextTheme: Theme =
+      theme === "dark" ? "light" : "dark";
 
     document.documentElement.classList.toggle(
       "dark",
       nextTheme === "dark"
     );
 
-    localStorage.setItem("theme", nextTheme);
+    document.documentElement.style.colorScheme = nextTheme;
+
+    try {
+      localStorage.setItem("theme", nextTheme);
+    } catch {
+      // Тема продолжит работать до перезагрузки страницы.
+    }
+
+    setTheme(nextTheme);
   }
+
+  const isDark = theme === "dark";
 
   return (
     <button
       type="button"
       onClick={toggleTheme}
-      aria-label="Переключить тему оформления"
-      className="rounded-xl border border-cyan-400/40 bg-slate-900/90 px-4 py-2 text-sm font-semibold text-cyan-300 shadow-lg backdrop-blur transition hover:scale-105 hover:bg-slate-800"
+      disabled={!mounted}
+      aria-label={
+        isDark
+          ? "Включить светлую тему"
+          : "Включить тёмную тему"
+      }
+      aria-pressed={!isDark}
+      title={
+        isDark
+          ? "Переключить на светлую тему"
+          : "Переключить на тёмную тему"
+      }
+      className="flex h-11 w-11 items-center justify-center rounded-full border shadow-lg backdrop-blur-xl transition-all duration-300 hover:scale-110 active:scale-95 disabled:opacity-70"
+      style={{
+        background: isDark
+          ? "rgba(15, 23, 42, 0.92)"
+          : "rgba(255, 255, 255, 0.95)",
+        borderColor: isDark
+          ? "rgba(0, 240, 255, 0.45)"
+          : "rgba(8, 126, 170, 0.3)",
+        color: isDark ? "#67e8f9" : "#2456a6",
+        boxShadow: isDark
+          ? "0 0 18px rgba(0, 240, 255, 0.18)"
+          : "0 4px 18px rgba(30, 90, 160, 0.14)",
+      }}
     >
-      {theme === "dark" ? "☀️ Светлая тема" : "🌙 Тёмная тема"}
+      <span
+        aria-hidden="true"
+        className="text-xl leading-none"
+      >
+        {isDark ? "☀️" : "🌙"}
+      </span>
     </button>
   );
 }
