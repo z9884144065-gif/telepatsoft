@@ -82,6 +82,9 @@ const phases: Record<string, string[]> = {
 };
 const homeTranslations: Record<string, Record<string, string>> = {
   ru: {
+    heroTitle: "Учись. Создавай.",
+    heroAccent: "Меняй будущее.",
+    startLearning: "Начать обучение",
     directions: "Направления",
     tutors: "Тьюторы",
     conferences: "Конференции",
@@ -105,6 +108,9 @@ const homeTranslations: Record<string, Record<string, string>> = {
   },
 
   en: {
+    heroTitle: "Learn. Create.",
+    heroAccent: "Shape the future.",
+    startLearning: "Start learning",
     directions: "Programs",
     tutors: "Tutors",
     conferences: "Conferences",
@@ -128,6 +134,9 @@ const homeTranslations: Record<string, Record<string, string>> = {
   },
 
   de: {
+    heroTitle: "Lerne. Erschaffe.",
+    heroAccent: "Gestalte die Zukunft.",
+    startLearning: "Lernen beginnen",
     directions: "Lernbereiche",
     tutors: "Tutoren",
     conferences: "Konferenzen",
@@ -151,18 +160,21 @@ const homeTranslations: Record<string, Record<string, string>> = {
   },
 
   fr: {
+    heroTitle: "Apprends. Crée.",
+    heroAccent: "Change l’avenir.",
+    startLearning: "Commencer à apprendre",
     directions: "Programmes",
     tutors: "Tuteurs",
     conferences: "Conférences",
     login: "Connexion",
     cabinet: "Mon espace",
-    education: "L'ÉDUCATION D'UNE NOUVELLE GÉNÉRATION",
+    education: "L’ÉDUCATION D’UNE NOUVELLE GÉNÉRATION",
     direction: "PROGRAMME",
     tutor: "VOTRE TUTEUR IA",
     program: "AU PROGRAMME",
     explore: "Découvrir le programme",
     allCourses: "Tous les cours",
-    thought: "DE L'IDÉE AU RÉSULTAT",
+    thought: "DE L’IDÉE AU RÉSULTAT",
     choose: "Choisissez votre univers de connaissances",
     next: "VOTRE PROCHAINE ÉTAPE",
     bannerTitle: "Le savoir devient une opportunité.",
@@ -174,6 +186,9 @@ const homeTranslations: Record<string, Record<string, string>> = {
   },
 
   ar: {
+    heroTitle: "تعلّم. ابتكر.",
+    heroAccent: "غيّر المستقبل.",
+    startLearning: "ابدأ التعلم",
     directions: "المسارات التعليمية",
     tutors: "المعلمون",
     conferences: "المؤتمرات",
@@ -197,6 +212,9 @@ const homeTranslations: Record<string, Record<string, string>> = {
   },
 
   zh: {
+    heroTitle: "学习。创造。",
+    heroAccent: "改变未来。",
+    startLearning: "开始学习",
     directions: "学习方向",
     tutors: "导师",
     conferences: "会议",
@@ -219,8 +237,85 @@ const homeTranslations: Record<string, Record<string, string>> = {
     scroll: "向下滚动",
   },
 };
+
+const slideTranslations: Record<string, Record<string, {
+  title: string; eyebrow: string; accent: string; description: string;
+  tutor: string; lessons: string;
+}>> = {
+  ru: {
+    programming: { title: "Программирование", eyebrow: "СОЗДАВАЙ ЦИФРОВЫЕ МИРЫ", accent: "От первой идеи до собственного сайта", description: "Нажимай клавиши, создавай код и наблюдай, как рождается цифровой проект.", tutor: "Евгений Анатольевич", lessons: "Практика HTML и веб-разработки" },
+    "ai-agents": { title: "ИИ-агенты", eyebrow: "СОЗДАВАЙ ИНТЕЛЛЕКТУАЛЬНЫЕ СИСТЕМЫ", accent: "Научи искусственный интеллект действовать", description: "Создавай помощников, настраивай их поведение, инструменты, память и возможности.", tutor: "Синтакс", lessons: "Практика создания ИИ-агентов" },
+    math: { title: "Математика", eyebrow: "ОТКРОЙ ЯЗЫК ЧИСЕЛ И ФОРМУЛ", accent: "Понимай, рассуждай, находи решения", description: "Изучай формулы, дроби и геометрию через наглядные примеры и реальные задачи.", tutor: "Людмила Алексеевна", lessons: "Математика с практикой" },
+    physics: { title: "Физика", eyebrow: "ИССЛЕДУЙ ЗАКОНЫ ВСЕЛЕННОЙ", accent: "Познавай мир через эксперименты", description: "Исследуй движение, энергию, электричество и явления окружающего мира.", tutor: "Альберт Германович", lessons: "Эксперименты и исследования" },
+  },
+  en: {
+    programming: { title: "Programming", eyebrow: "CREATE DIGITAL WORLDS", accent: "From your first idea to your own website", description: "Press the keys, write code and watch a digital project come to life.", tutor: "Yevgeny Anatolyevich", lessons: "HTML and web development practice" },
+    "ai-agents": { title: "AI Agents", eyebrow: "BUILD INTELLIGENT SYSTEMS", accent: "Teach artificial intelligence to take action", description: "Create assistants and configure their behavior, tools, memory and capabilities.", tutor: "Syntax", lessons: "Hands-on AI agent development" },
+    math: { title: "Mathematics", eyebrow: "DISCOVER THE LANGUAGE OF NUMBERS", accent: "Understand, reason and solve problems", description: "Explore formulas, fractions and geometry through visual examples and real-world tasks.", tutor: "Lyudmila Alekseyevna", lessons: "Practical mathematics" },
+    physics: { title: "Physics", eyebrow: "EXPLORE THE LAWS OF THE UNIVERSE", accent: "Discover the world through experiments", description: "Explore motion, energy, electricity and the phenomena around us.", tutor: "Albert Germanovich", lessons: "Experiments and investigations" },
+  },
+  de: {
+    programming: { title: "Programmierung", eyebrow: "ERSCHAFFE DIGITALE WELTEN", accent: "Von der ersten Idee zur eigenen Website", description: "Drücke die Tasten, schreibe Code und beobachte, wie ein digitales Projekt entsteht.", tutor: "Jewgeni Anatoljewitsch", lessons: "Praxis in HTML und Webentwicklung" },
+    "ai-agents": { title: "KI-Agenten", eyebrow: "ERSCHAFFE INTELLIGENTE SYSTEME", accent: "Bring künstlicher Intelligenz das Handeln bei", description: "Erstelle Assistenten und richte Verhalten, Werkzeuge, Gedächtnis und Fähigkeiten ein.", tutor: "Syntax", lessons: "Praxis zur Entwicklung von KI-Agenten" },
+    math: { title: "Mathematik", eyebrow: "ENTDECKE DIE SPRACHE DER ZAHLEN", accent: "Verstehen, nachdenken und Lösungen finden", description: "Lerne Formeln, Brüche und Geometrie anhand anschaulicher Beispiele und echter Aufgaben.", tutor: "Ljudmila Alexejewna", lessons: "Mathematik mit Praxis" },
+    physics: { title: "Physik", eyebrow: "ERFORSCHE DIE GESETZE DES UNIVERSUMS", accent: "Entdecke die Welt durch Experimente", description: "Untersuche Bewegung, Energie, Elektrizität und Phänomene unserer Umgebung.", tutor: "Albert Germanowitsch", lessons: "Experimente und Untersuchungen" },
+  },
+  fr: {
+    programming: { title: "Programmation", eyebrow: "CRÉEZ DES MONDES NUMÉRIQUES", accent: "De votre première idée à votre propre site", description: "Appuyez sur les touches, écrivez du code et voyez un projet numérique prendre vie.", tutor: "Evgueni Anatolievitch", lessons: "Pratique HTML et développement web" },
+    "ai-agents": { title: "Agents IA", eyebrow: "CRÉEZ DES SYSTÈMES INTELLIGENTS", accent: "Apprenez à l’intelligence artificielle à agir", description: "Créez des assistants et configurez leur comportement, leurs outils, leur mémoire et leurs capacités.", tutor: "Syntax", lessons: "Création pratique d’agents IA" },
+    math: { title: "Mathématiques", eyebrow: "DÉCOUVREZ LE LANGAGE DES NOMBRES", accent: "Comprendre, raisonner et résoudre", description: "Étudiez les formules, les fractions et la géométrie avec des exemples visuels et des situations réelles.", tutor: "Lioudmila Alexeïevna", lessons: "Mathématiques pratiques" },
+    physics: { title: "Physique", eyebrow: "EXPLOREZ LES LOIS DE L’UNIVERS", accent: "Découvrez le monde par l’expérience", description: "Explorez le mouvement, l’énergie, l’électricité et les phénomènes qui nous entourent.", tutor: "Albert Germanovitch", lessons: "Expériences et recherches" },
+  },
+  ar: {
+    programming: { title: "البرمجة", eyebrow: "أنشئ عوالم رقمية", accent: "من الفكرة الأولى إلى موقعك الخاص", description: "اضغط على المفاتيح واكتب الشيفرة وشاهد مشروعك الرقمي وهو ينبض بالحياة.", tutor: "يفغيني أناتوليفيتش", lessons: "تطبيقات HTML وتطوير الويب" },
+    "ai-agents": { title: "وكلاء الذكاء الاصطناعي", eyebrow: "أنشئ أنظمة ذكية", accent: "علّم الذكاء الاصطناعي كيف يتصرف", description: "أنشئ مساعدين واضبط سلوكهم وأدواتهم وذاكرتهم وقدراتهم.", tutor: "سينتاكس", lessons: "تطبيق عملي لإنشاء وكلاء الذكاء الاصطناعي" },
+    math: { title: "الرياضيات", eyebrow: "اكتشف لغة الأرقام والمعادلات", accent: "افهم وفكّر واكتشف الحلول", description: "تعلّم المعادلات والكسور والهندسة من خلال أمثلة مرئية ومسائل واقعية.", tutor: "لودميلا أليكسييفنا", lessons: "الرياضيات بالتطبيق العملي" },
+    physics: { title: "الفيزياء", eyebrow: "استكشف قوانين الكون", accent: "اكتشف العالم بالتجارب", description: "استكشف الحركة والطاقة والكهرباء والظواهر من حولك.", tutor: "ألبرت غيرمانوفيتش", lessons: "التجارب والاستكشافات" },
+  },
+  zh: {
+    programming: { title: "编程", eyebrow: "创造数字世界", accent: "从第一个想法到属于你的网站", description: "敲击键盘、编写代码，观察数字项目逐渐诞生。", tutor: "叶夫根尼·阿纳托利耶维奇", lessons: "HTML 与网页开发实践" },
+    "ai-agents": { title: "人工智能代理", eyebrow: "创建智能系统", accent: "教会人工智能采取行动", description: "创建助手，并设置它们的行为、工具、记忆和能力。", tutor: "Syntax", lessons: "人工智能代理开发实践" },
+    math: { title: "数学", eyebrow: "探索数字与公式的语言", accent: "理解、推理并找到答案", description: "通过直观示例和真实任务学习公式、分数与几何。", tutor: "柳德米拉·阿列克谢耶芙娜", lessons: "实践数学" },
+    physics: { title: "物理", eyebrow: "探索宇宙规律", accent: "通过实验认识世界", description: "探索运动、能量、电学以及周围世界的各种现象。", tutor: "阿尔伯特·格尔马诺维奇", lessons: "实验与探究" },
+  },
+};
+
+const phaseTranslations: Record<string, Record<string, string[]>> = {
+  ru: phases,
+  en: {
+    programming: ["FORMING AN IDEA", "WRITING THE CODE", "BUILDING THE WEBSITE", "PROJECT COMPLETE"],
+    "ai-agents": ["DESIGNING THE AGENT", "CREATING INSTRUCTIONS", "CONNECTING TOOLS", "AGENT READY"],
+    math: ["UNDERSTANDING THE PROBLEM", "CONVERTING FRACTIONS", "CALCULATING", "SOLUTION FOUND"],
+    physics: ["STARTING THE EXPERIMENT", "STUDYING PARAMETERS", "CALCULATING MOTION", "EXPERIMENT COMPLETE"],
+  },
+  de: {
+    programming: ["IDEE ENTWICKELN", "CODE SCHREIBEN", "WEBSITE ERSTELLEN", "PROJEKT FERTIG"],
+    "ai-agents": ["AGENT ENTWERFEN", "ANWEISUNGEN ERSTELLEN", "WERKZEUGE VERBINDEN", "AGENT BEREIT"],
+    math: ["AUFGABE VERSTEHEN", "BRÜCHE UMFORMEN", "BERECHNEN", "LÖSUNG GEFUNDEN"],
+    physics: ["EXPERIMENT STARTEN", "PARAMETER UNTERSUCHEN", "BEWEGUNG BERECHNEN", "EXPERIMENT ABGESCHLOSSEN"],
+  },
+  fr: {
+    programming: ["FORMER UNE IDÉE", "ÉCRIRE LE CODE", "CRÉER LE SITE", "PROJET TERMINÉ"],
+    "ai-agents": ["CONCEVOIR L’AGENT", "CRÉER LES INSTRUCTIONS", "CONNECTER LES OUTILS", "AGENT PRÊT"],
+    math: ["COMPRENDRE LE PROBLÈME", "TRANSFORMER LES FRACTIONS", "EFFECTUER LES CALCULS", "SOLUTION TROUVÉE"],
+    physics: ["LANCER L’EXPÉRIENCE", "ÉTUDIER LES PARAMÈTRES", "CALCULER LE MOUVEMENT", "EXPÉRIENCE TERMINÉE"],
+  },
+  ar: {
+    programming: ["تكوين الفكرة", "كتابة الشيفرة", "إنشاء الموقع", "اكتمل المشروع"],
+    "ai-agents": ["تصميم الوكيل", "إنشاء التعليمات", "ربط الأدوات", "الوكيل جاهز"],
+    math: ["فهم المسألة", "تحويل الكسور", "إجراء الحسابات", "تم إيجاد الحل"],
+    physics: ["بدء التجربة", "دراسة المعايير", "حساب الحركة", "اكتملت التجربة"],
+  },
+  zh: {
+    programming: ["构思创意", "编写代码", "构建网站", "项目完成"],
+    "ai-agents": ["设计智能代理", "创建指令", "连接工具", "代理已就绪"],
+    math: ["理解题目", "转换分数", "进行计算", "找到答案"],
+    physics: ["启动实验", "研究参数", "计算运动", "实验完成"],
+  },
+};
+
 export default function Home() {
-    const { language } = useLanguage();
+  const { language } = useLanguage();
   const tx = homeTranslations[language] || homeTranslations.ru;
   const [user, setUser] = useState<any>(null);
   const [loading, setLoading] = useState(true);
@@ -269,7 +364,8 @@ export default function Home() {
   const progress = elapsed / 60000;
   const step = Math.min(3, Math.floor(progress * 4));
   const current = slides[activeSlide];
-  const phase = phases[current.id][step];
+  const currentText = slideTranslations[language]?.[current.id] || current;
+  const phase = (phaseTranslations[language]?.[current.id] || phases[current.id])[step];
 
   const typingProgress = Math.min(1, Math.max(0, (progress - 0.08) / 0.55));
   const visibleCode = sourceCode.slice(0, Math.floor(sourceCode.length * typingProgress));
@@ -310,7 +406,7 @@ export default function Home() {
 ) : (
   <>
     <Link href="/login" className="nav-login">{tx.login}</Link>
-                <Link href="/register" className="nav-button">Начать обучение ↗</Link>
+                <Link href="/register" className="nav-button">{tx.startLearning || tx.free} ↗</Link>
               </>
             )
           )}
@@ -323,36 +419,36 @@ export default function Home() {
         <div className="hero-copy">
           <div className="overline">
             <span className="live-dot" />
-            ОБРАЗОВАНИЕ НОВОГО ПОКОЛЕНИЯ
+            {tx.education}
           </div>
 
-          <div className="slide-number">НАПРАВЛЕНИЕ {current.number} / 04</div>
+          <div className="slide-number">{tx.direction} {current.number} / 04</div>
 
           <div key={current.id} className="copy-animation">
-            <p className="eyebrow">{current.eyebrow}</p>
+            <p className="eyebrow">{currentText.eyebrow}</p>
             <h1>
-              {current.title}
-              <span>{current.accent}</span>
+              {currentText.title}
+              <span>{currentText.accent}</span>
             </h1>
 
-            <p className="description">{current.description}</p>
+            <p className="description">{currentText.description}</p>
 
             <div className="meta">
               <div>
-                <small>ВАШ ИИ-ТЬЮТОР</small>
-                <strong>{current.tutor}</strong>
+                <small>{tx.tutor}</small>
+                <strong>{currentText.tutor}</strong>
               </div>
               <div>
-                <small>В ПРОГРАММЕ</small>
-                <strong>{current.lessons}</strong>
+                <small>{tx.program}</small>
+                <strong>{currentText.lessons}</strong>
               </div>
             </div>
 
             <div className="hero-buttons">
               <Link href={current.href} className="primary-button">
-                Исследовать направление <span>↗</span>
+                {tx.explore} <span>↗</span>
               </Link>
-              <Link href="/courses" className="secondary-button">Все курсы</Link>
+              <Link href="/courses" className="secondary-button">{tx.allCourses}</Link>
             </div>
           </div>
 
@@ -362,7 +458,7 @@ export default function Home() {
                 key={slide.id}
                 className={activeSlide === index ? "selected" : ""}
                 onClick={() => selectSlide(index)}
-                aria-label={`Выбрать ${slide.title}`}
+                aria-label={`${tx.choose}: ${slideTranslations[language]?.[slide.id]?.title || slide.title}`}
               >
                 {slide.number}
               </button>
@@ -377,7 +473,7 @@ export default function Home() {
           </div>
 
           <div className="world-title">
-            <span>ОТ МЫСЛИ К РЕЗУЛЬТАТУ</span>
+            <span>{tx.thought}</span>
             <strong>{phase}</strong>
           </div>
 
@@ -432,7 +528,7 @@ export default function Home() {
                             <span>БУДУЩЕЕ НАЧИНАЕТСЯ ЗДЕСЬ</span>
                             <strong>Создавай<br />свой мир</strong>
                             <div className="preview-glow">✦</div>
-                            <div className="preview-button">Начать обучение ↗</div>
+                            <div className="preview-button">{tx.startLearning || tx.free} ↗</div>
                           </div>
                           <div className="preview-cards"><i>⌘</i><i>✧</i><i>◈</i></div>
                         </>
@@ -648,10 +744,10 @@ export default function Home() {
       <section className="directions">
         <div className="section-heading">
           <div>
-            <p className="eyebrow">ТВОЯ СЛЕДУЮЩАЯ СТУПЕНЬ</p>
-            <h2>Выбери свой <span>мир знаний</span></h2>
+            <p className="eyebrow">{tx.next}</p>
+            <h2>{tx.choose}</h2>
           </div>
-          <Link href="/courses">Все направления ↗</Link>
+          <Link href="/courses">{tx.directions} ↗</Link>
         </div>
 
         <div className="direction-grid">
@@ -673,7 +769,7 @@ export default function Home() {
                 <i />
               </div>
               <div className="card-info">
-                <div><h3>{slide.title}</h3><p>{slide.tutor}</p></div>
+                <div><h3>{slideTranslations[language]?.[slide.id]?.title || slide.title}</h3><p>{slideTranslations[language]?.[slide.id]?.tutor || slide.tutor}</p></div>
                 <span>↗</span>
               </div>
             </Link>
@@ -683,19 +779,19 @@ export default function Home() {
 
       <section className="final-banner">
         <div>
-          <p className="eyebrow">IQACADEMY · ТВОЁ БУДУЩЕЕ НАЧИНАЕТСЯ ЗДЕСЬ</p>
-          <h2>Знания превращаются в возможности.</h2>
-          <p>Осваивай навыки, создавай проекты и открывай новые возможности.</p>
+          <p className="eyebrow">IQACADEMY · {tx.next}</p>
+          <h2>{tx.bannerTitle}</h2>
+          <p>{tx.bannerText}</p>
         </div>
         <Link href={user ? "/dashboard" : "/register"}>
-          {user ? "Продолжить обучение" : "Начать бесплатно"} ↗
+          {user ? tx.continue : tx.free} ↗
         </Link>
       </section>
 
       <footer className="footer">
         <Link href="/" className="iq-logo"><span>IQ</span>Academ</Link>
-        <p>© IQAcadem. Академия знаний и технологий.</p>
-        <Link href="/courses">Образовательные направления</Link>
+        <p>© IQAcadem. {tx.footer}</p>
+        <Link href="/courses">{tx.directions}</Link>
       </footer>
 
       <style jsx>{`
@@ -1274,6 +1370,82 @@ export default function Home() {
           .primary-button, .secondary-button { width: 100%; }
           .world-heading { font-size: 7px; }
         }
+
+
+        /* LIGHT THEME: светлая оболочка сайта, игровые сцены остаются тёмными */
+        :global(html:not(.dark)) .iq-home {
+          color: #17243b;
+          background:
+            radial-gradient(ellipse at 75% 15%, #dce8ff 0%, transparent 38%),
+            radial-gradient(ellipse at 15% 55%, #d9f7fb 0%, transparent 38%),
+            #f5f8ff;
+        }
+        :global(html:not(.dark)) .iq-nav { border-bottom-color: #152b4618; }
+        :global(html:not(.dark)) .iq-logo { color: #17243b; }
+        :global(html:not(.dark)) .nav-links a,
+        :global(html:not(.dark)) .nav-login { color: #43536c; }
+        :global(html:not(.dark)) .nav-button {
+          color: #123047; background: linear-gradient(120deg, #c8f7ff, #ddd5ff);
+          border-color: #5aaecb80; box-shadow: 0 5px 22px #4c9fbd22;
+        }
+        :global(html:not(.dark)) .hero-grid {
+          opacity: .35;
+          background-image: linear-gradient(#397b9a12 1px, transparent 1px),
+            linear-gradient(90deg, #397b9a12 1px, transparent 1px);
+        }
+        :global(html:not(.dark)) .overline,
+        :global(html:not(.dark)) .eyebrow { color: #087f9d; }
+        :global(html:not(.dark)) .slide-number,
+        :global(html:not(.dark)) .meta small { color: #718198; }
+        :global(html:not(.dark)) .hero-copy h1 { color: #14243c; }
+        :global(html:not(.dark)) .hero-copy h1 span { color: #536780; }
+        :global(html:not(.dark)) .description { color: #52647d; }
+        :global(html:not(.dark)) .meta strong { color: #243b55; }
+        :global(html:not(.dark)) .secondary-button {
+          color: #25415c; background: #ffffffc9; border-color: #9db5cc;
+        }
+        :global(html:not(.dark)) .slide-controls button {
+          color: #52647d; background: #ffffffd9; border-color: #c6d3e2;
+        }
+        :global(html:not(.dark)) .slide-controls button.selected {
+          color: #087f9d; border-color: #20b9d1; background: #e7fbff;
+        }
+        :global(html:not(.dark)) .hero-bottom { color: #687b94; }
+        :global(html:not(.dark)) .directions { background: #edf3fb; }
+        :global(html:not(.dark)) .section-heading h2 { color: #172943; }
+        :global(html:not(.dark)) .section-heading > a { color: #087f9d; }
+        :global(html:not(.dark)) .direction-card {
+          background: linear-gradient(145deg, #ffffff, #eaf1fa);
+          border-color: #cbd9e8; box-shadow: 0 14px 35px #314e6b12;
+        }
+        :global(html:not(.dark)) .card-info h3 { color: #1c3049; }
+        :global(html:not(.dark)) .card-info p { color: #718198; }
+        :global(html:not(.dark)) .final-banner {
+          border-color: #b7cde0; background: linear-gradient(120deg, #e4f7fc, #eee9ff);
+          box-shadow: 0 18px 45px #526b8718;
+        }
+        :global(html:not(.dark)) .final-banner h2 { color: #172943; }
+        :global(html:not(.dark)) .final-banner p:last-child { color: #536780; }
+        :global(html:not(.dark)) .footer {
+          border-top-color: #203d5a20; color: #65768d;
+        }
+        :global(html:not(.dark)) .footer a:last-child { color: #42627f; }
+        /* Контрастные игровые панели сохраняют исходную неоновую палитру */
+        :global(html:not(.dark)) .world { color: #f5f8ff; }
+        :global(html:not(.dark)) .world .scene,
+        :global(html:not(.dark)) .world .code-window,
+        :global(html:not(.dark)) .world .browser { color: #f5f8ff; }
+        :global(html[dir="rtl"]) .iq-home { direction: rtl; }
+        :global(html[dir="rtl"]) .iq-nav,
+        :global(html[dir="rtl"]) .nav-links,
+        :global(html[dir="rtl"]) .nav-actions,
+        :global(html[dir="rtl"]) .hero-buttons,
+        :global(html[dir="rtl"]) .meta,
+        :global(html[dir="rtl"]) .section-heading,
+        :global(html[dir="rtl"]) .final-banner,
+        :global(html[dir="rtl"]) .footer { direction: rtl; }
+        :global(html[dir="rtl"]) .world { direction: ltr; }
+
         @media (prefers-reduced-motion: reduce) {
           .iq-home *, .iq-home *::before, .iq-home *::after {
             animation-duration: .01ms !important;
