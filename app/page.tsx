@@ -1,7 +1,7 @@
 
 "use client";
 
-import { useEffect, useMemo, useState } from "react";
+import { useEffect, useState } from "react";
 import Link from "next/link";
 import { supabase } from "./lib/supabase";
 
@@ -12,8 +12,7 @@ const slides = [
     title: "Программирование",
     eyebrow: "СОЗДАВАЙ ЦИФРОВЫЕ МИРЫ",
     accent: "От первой идеи до собственного сайта",
-    description:
-      "Нажимай клавиши, создавай код и наблюдай, как рождается настоящий цифровой проект.",
+    description: "Нажимай клавиши, создавай код и наблюдай, как рождается цифровой проект.",
     tutor: "Евгений Анатольевич",
     lessons: "Практика HTML и веб-разработки",
     href: "/lessons/1",
@@ -24,8 +23,7 @@ const slides = [
     title: "ИИ-агенты",
     eyebrow: "СОЗДАВАЙ ИНТЕЛЛЕКТУАЛЬНЫЕ СИСТЕМЫ",
     accent: "Научи искусственный интеллект действовать",
-    description:
-      "Создавай помощников, настраивай их поведение, инструменты, память и возможности.",
+    description: "Создавай помощников, настраивай их поведение, инструменты, память и возможности.",
     tutor: "Синтакс",
     lessons: "Практика создания ИИ-агентов",
     href: "/lessons/3",
@@ -36,8 +34,7 @@ const slides = [
     title: "Математика",
     eyebrow: "ОТКРОЙ ЯЗЫК ЧИСЕЛ И ФОРМУЛ",
     accent: "Понимай, рассуждай, находи решения",
-    description:
-      "Изучай формулы, дроби и геометрию через наглядные примеры и реальные задачи.",
+    description: "Изучай формулы, дроби и геометрию через наглядные примеры и реальные задачи.",
     tutor: "Людмила Алексеевна",
     lessons: "Математика с практикой",
     href: "/lessons/7",
@@ -48,8 +45,7 @@ const slides = [
     title: "Физика",
     eyebrow: "ИССЛЕДУЙ ЗАКОНЫ ВСЕЛЕННОЙ",
     accent: "Познавай мир через эксперименты",
-    description:
-      "Исследуй движение, энергию, электричество и явления окружающего мира.",
+    description: "Исследуй движение, энергию, электричество и явления окружающего мира.",
     tutor: "Альберт Германович",
     lessons: "Эксперименты и исследования",
     href: "/courses",
@@ -76,6 +72,14 @@ const keys = [
   "Z", "X", "C", "V", "B", "N", "M",
   "<", "/", ">", "{", "}", "=", "(", ")",
 ];
+
+const phases: Record<string, string[]> = {
+  programming: ["ФОРМИРУЕМ ИДЕЮ", "ПИШЕМ ПРОГРАММУ", "СОБИРАЕМ САЙТ", "ПРОЕКТ ГОТОВ"],
+  "ai-agents": ["ПРИДУМЫВАЕМ АГЕНТА", "СОЗДАЁМ ИНСТРУКЦИИ", "ПОДКЛЮЧАЕМ ИНСТРУМЕНТЫ", "АГЕНТ ГОТОВ К РАБОТЕ"],
+  math: ["ИЗУЧАЕМ УСЛОВИЕ", "ПРЕОБРАЗУЕМ ДРОБИ", "ВЫПОЛНЯЕМ ВЫЧИСЛЕНИЯ", "РЕШЕНИЕ ПОЛУЧЕНО"],
+  physics: ["ЗАПУСКАЕМ ЭКСПЕРИМЕНТ", "ИЗУЧАЕМ ПАРАМЕТРЫ", "РАССЧИТЫВАЕМ ДВИЖЕНИЕ", "РЕЗУЛЬТАТ ЭКСПЕРИМЕНТА"],
+};
+
 export default function Home() {
   const [user, setUser] = useState<any>(null);
   const [loading, setLoading] = useState(true);
@@ -101,9 +105,7 @@ export default function Home() {
 
     checkUser();
 
-    const {
-      data: { subscription },
-    } = supabase.auth.onAuthStateChange((_event, session) => {
+    const { data: { subscription } } = supabase.auth.onAuthStateChange((_event, session) => {
       if (mounted) setUser(session?.user || null);
     });
 
@@ -124,45 +126,24 @@ export default function Home() {
   }, [paused]);
 
   const progress = elapsed / 60000;
-  const typingProgress = Math.min(1, Math.max(0, (progress - 0.08) / 0.55));
-  const visibleCode = sourceCode.slice(
-    0,
-    Math.floor(sourceCode.length * typingProgress)
-  );
-
-  const currentChar =
-    sourceCode[Math.max(0, visibleCode.length - 1)] || "A";
-
-  const activeKey = currentChar.toUpperCase();
+  const step = Math.min(3, Math.floor(progress * 4));
   const current = slides[activeSlide];
+  const phase = phases[current.id][step];
 
-  const phase =
-    progress < 0.2
-      ? "ФОРМИРУЕМ ИДЕЮ"
-      : progress < 0.65
-      ? "ПИШЕМ ПРОГРАММУ"
-      : progress < 0.9
-      ? "СОБИРАЕМ САЙТ"
-      : "ПРОЕКТ ГОТОВ";
-
+  const typingProgress = Math.min(1, Math.max(0, (progress - 0.08) / 0.55));
+  const visibleCode = sourceCode.slice(0, Math.floor(sourceCode.length * typingProgress));
+  const currentChar = sourceCode[Math.max(0, visibleCode.length - 1)] || "A";
+  const activeKey = currentChar.toUpperCase();
   const previewReady = progress > 0.65;
   const siteReady = progress > 0.88;
 
-  const minutes = "01:00";
-  const seconds = Math.floor(elapsed / 1000)
-    .toString()
-    .padStart(2, "0");
+  const seconds = Math.floor(elapsed / 1000).toString().padStart(2, "0");
 
-  const visibleKeys = useMemo(
-    () => keys.map((key, index) => ({
-      key,
-      index,
-      active:
-        key === activeKey ||
-        (index === Math.floor(progress * 100) % keys.length),
-    })),
-    [activeKey, progress]
-  );
+  function selectSlide(index: number) {
+    setActiveSlide(index);
+    setElapsed(0);
+    setPaused(false);
+  }
 
   return (
     <main className="iq-home">
@@ -182,21 +163,16 @@ export default function Home() {
         </div>
 
         <div className="nav-actions">
-          {!loading &&
-            (user ? (
-              <Link href="/dashboard" className="nav-button">
-                Личный кабинет ↗
-              </Link>
+          {!loading && (
+            user ? (
+              <Link href="/dashboard" className="nav-button">Личный кабинет ↗</Link>
             ) : (
               <>
-                <Link href="/login" className="nav-login">
-                  Войти
-                </Link>
-                <Link href="/register" className="nav-button">
-                  Начать обучение ↗
-                </Link>
+                <Link href="/login" className="nav-login">Войти</Link>
+                <Link href="/register" className="nav-button">Начать обучение ↗</Link>
               </>
-            ))}
+            )
+          )}
         </div>
       </nav>
 
@@ -209,13 +185,10 @@ export default function Home() {
             ОБРАЗОВАНИЕ НОВОГО ПОКОЛЕНИЯ
           </div>
 
-          <div className="slide-number">
-            НАПРАВЛЕНИЕ {current.number} / 04
-          </div>
+          <div className="slide-number">НАПРАВЛЕНИЕ {current.number} / 04</div>
 
           <div key={current.id} className="copy-animation">
             <p className="eyebrow">{current.eyebrow}</p>
-
             <h1>
               {current.title}
               <span>{current.accent}</span>
@@ -238,9 +211,7 @@ export default function Home() {
               <Link href={current.href} className="primary-button">
                 Исследовать направление <span>↗</span>
               </Link>
-              <Link href="/courses" className="secondary-button">
-                Все курсы
-              </Link>
+              <Link href="/courses" className="secondary-button">Все курсы</Link>
             </div>
           </div>
 
@@ -249,7 +220,7 @@ export default function Home() {
               <button
                 key={slide.id}
                 className={activeSlide === index ? "selected" : ""}
-                onClick={() => setActiveSlide(index)}
+                onClick={() => selectSlide(index)}
                 aria-label={`Выбрать ${slide.title}`}
               >
                 {slide.number}
@@ -258,13 +229,10 @@ export default function Home() {
           </div>
         </div>
 
-        <div className="world">
+        <div className={`world world-${current.id}`} key={current.id}>
           <div className="world-heading">
-            <div>
-              <span className="live-dot" />
-              IQACADEMY CREATIVE ENGINE
-            </div>
-            <span className="world-time">{seconds} / {minutes}</span>
+            <div><span className="live-dot" /> IQACADEMY CREATIVE ENGINE</div>
+            <span className="world-time">{seconds} / 60</span>
           </div>
 
           <div className="world-title">
@@ -273,112 +241,239 @@ export default function Home() {
           </div>
 
           <div className="three-scenes">
-            <div className="scene keyboard-scene">
-              <div className="scene-label">
-                <span>01</span> МЫСЛЬ
-              </div>
 
-              <div className="hologram-hand">✧</div>
-
-              <div className="keyboard">
-                {visibleKeys.map(({ key, index, active }) => (
-                  <div
-                    key={`${key}-${index}`}
-                    className={`key ${active ? "key-active" : ""}`}
-                  >
-                    {key}
+            {current.id === "programming" && (
+              <>
+                <div className="scene keyboard-scene">
+                  <div className="scene-label"><span>01</span> МЫСЛЬ</div>
+                  <div className="hologram-hand">✧</div>
+                  <div className="keyboard">
+                    {keys.map((key, index) => (
+                      <div
+                        key={`${key}-${index}`}
+                        className={`key ${key === activeKey || index === Math.floor(progress * 100) % keys.length ? "key-active" : ""}`}
+                      >
+                        {key}
+                      </div>
+                    ))}
                   </div>
-                ))}
-              </div>
-
-              <div className="scene-status">
-                <span className="status-dot" />
-                ВИРТУАЛЬНАЯ КЛАВИАТУРА
-              </div>
-            </div>
-
-            <div className="scene code-scene">
-              <div className="scene-label">
-                <span>02</span> ДЕЙСТВИЕ
-              </div>
-
-              <div className="code-window">
-                <div className="window-bar">
-                  <div className="window-dots">
-                    <i /><i /><i />
-                  </div>
-                  <span>academy.ts</span>
-                  <span>● LIVE</span>
+                  <div className="scene-status"><span className="status-dot" /> ВИРТУАЛЬНАЯ КЛАВИАТУРА</div>
                 </div>
 
-                <pre>
-                  <code>{visibleCode}<span className="cursor">▍</span></code>
-                </pre>
-              </div>
-
-              <div className="scene-status">
-                <span className="status-dot" />
-                КОД СОЗДАЁТСЯ
-              </div>
-            </div>
-
-            <div className="scene result-scene">
-              <div className="scene-label">
-                <span>03</span> РЕЗУЛЬТАТ
-              </div>
-
-              <div className={`browser ${siteReady ? "browser-ready" : ""}`}>
-                <div className="browser-bar">
-                  <div className="window-dots">
-                    <i /><i /><i />
-                  </div>
-                  <span>iqacademy.site</span>
-                </div>
-
-                <div className="site-preview">
-                  {previewReady ? (
-                    <>
-                      <div className="preview-nav">
-                        <b><span>IQ</span>Academ</b>
-                        <small>Главная　 Курсы　 О нас</small>
-                      </div>
-
-                      <div className="preview-hero">
-                        <span>БУДУЩЕЕ НАЧИНАЕТСЯ ЗДЕСЬ</span>
-                        <strong>
-                          Создавай
-                          <br />
-                          свой мир
-                        </strong>
-                        <div className="preview-glow">✦</div>
-                        <div className="preview-button">
-                          Начать обучение ↗
-                        </div>
-                      </div>
-
-                      <div className="preview-cards">
-                        <i>⌘</i><i>✧</i><i>◈</i>
-                      </div>
-                    </>
-                  ) : (
-                    <div className="building">
-                      <span className="building-icon">✧</span>
-                      <strong>Создаём структуру...</strong>
-                      <div className="build-line" />
-                      <div className="build-line short" />
-                      <div className="build-boxes">
-                        <i /><i /><i />
-                      </div>
+                <div className="scene code-scene">
+                  <div className="scene-label"><span>02</span> ДЕЙСТВИЕ</div>
+                  <div className="code-window">
+                    <div className="window-bar">
+                      <div className="window-dots"><i /><i /><i /></div>
+                      <span>academy.ts</span>
+                      <span>● LIVE</span>
                     </div>
-                  )}
+                    <pre><code>{visibleCode}<span className="cursor">▍</span></code></pre>
+                  </div>
+                  <div className="scene-status"><span className="status-dot" /> КОД СОЗДАЁТСЯ</div>
                 </div>
-              </div>
 
-              <div className="scene-status">
-                <span className="status-dot" />
-                {siteReady ? "САЙТ СОБРАН" : "СОБИРАЕМ ИНТЕРФЕЙС"}
-              </div>
-            </div>
+                <div className="scene result-scene">
+                  <div className="scene-label"><span>03</span> РЕЗУЛЬТАТ</div>
+                  <div className={`browser ${siteReady ? "browser-ready" : ""}`}>
+                    <div className="browser-bar">
+                      <div className="window-dots"><i /><i /><i /></div>
+                      <span>iqacademy.site</span>
+                    </div>
+                    <div className="site-preview">
+                      {previewReady ? (
+                        <>
+                          <div className="preview-nav">
+                            <b><span>IQ</span>Academ</b>
+                            <small>Главная　 Курсы　 О нас</small>
+                          </div>
+                          <div className="preview-hero">
+                            <span>БУДУЩЕЕ НАЧИНАЕТСЯ ЗДЕСЬ</span>
+                            <strong>Создавай<br />свой мир</strong>
+                            <div className="preview-glow">✦</div>
+                            <div className="preview-button">Начать обучение ↗</div>
+                          </div>
+                          <div className="preview-cards"><i>⌘</i><i>✧</i><i>◈</i></div>
+                        </>
+                      ) : (
+                        <div className="building">
+                          <span className="building-icon">✧</span>
+                          <strong>Создаём структуру...</strong>
+                          <div className="build-line" />
+                          <div className="build-line short" />
+                          <div className="build-boxes"><i /><i /><i /></div>
+                        </div>
+                      )}
+                    </div>
+                  </div>
+                  <div className="scene-status"><span className="status-dot" /> {siteReady ? "САЙТ СОБРАН" : "СОБИРАЕМ ИНТЕРФЕЙС"}</div>
+                </div>
+              </>
+            )}
+
+            {current.id === "ai-agents" && (
+              <>
+                <div className="scene">
+                  <div className="scene-label"><span>01</span> ИДЕЯ АГЕНТА</div>
+                  <div className="ai-orb">✧</div>
+                  <div className="ai-prompt">
+                    <small>НОВЫЙ ПРОЕКТ</small>
+                    <strong>Агент поддержки</strong>
+                    <p>Ты — вежливый помощник онлайн-магазина. Помогай клиентам, отвечай на вопросы и находи решения.</p>
+                    <span>{step >= 1 ? "✓ Инструкция создана" : "✎ Формируем промт..."}</span>
+                  </div>
+                  <div className="scene-status"><span className="status-dot" /> ПРОЕКТИРУЕМ ИНТЕЛЛЕКТ</div>
+                </div>
+
+                <div className="scene">
+                  <div className="scene-label"><span>02</span> НАСТРОЙКА</div>
+                  <div className="agent-config">
+                    <div className="agent-config-title">КОНСТРУКТОР АГЕНТА</div>
+                    {[
+                      ["Роль", "Помощник поддержки"],
+                      ["Память", "История диалога"],
+                      ["Инструменты", "Поиск заказов"],
+                      ["Правила", "Безопасные ответы"],
+                    ].map(([name, value], index) => (
+                      <div className={`agent-option ${step > index / 2 ? "agent-enabled" : ""}`} key={name}>
+                        <span>{name}</span><strong>{value}</strong>
+                        <i>{step > index / 2 ? "✓" : "○"}</i>
+                      </div>
+                    ))}
+                    <div className="agent-flow">
+                      <span>ВОПРОС</span><b>→</b><span>АГЕНТ</span><b>→</b><span>ОТВЕТ</span>
+                    </div>
+                  </div>
+                  <div className="scene-status"><span className="status-dot" /> ПОДКЛЮЧАЕМ ВОЗМОЖНОСТИ</div>
+                </div>
+
+                <div className="scene">
+                  <div className="scene-label"><span>03</span> РАБОТА АГЕНТА</div>
+                  <div className="agent-chat">
+                    <div className="agent-chat-head">
+                      <span className="agent-avatar">✧</span>
+                      <div><strong>IQ Support</strong><small>ИИ-АГЕНТ · ОНЛАЙН</small></div>
+                    </div>
+                    <div className="chat-message user-message">Где мой заказ?</div>
+                    {step >= 2 && <div className="chat-message bot-message">Сейчас проверю информацию по вашему заказу.</div>}
+                    {step >= 3 && (
+                      <>
+                        <div className="chat-tool">✓ Заказ найден · № 2048</div>
+                        <div className="chat-message bot-message">Ваш заказ уже отправлен! Ожидаемая доставка — завтра.</div>
+                      </>
+                    )}
+                    {step < 2 && <div className="agent-thinking">Агент анализирует запрос <span>•••</span></div>}
+                  </div>
+                  <div className="scene-status"><span className="status-dot" /> {step >= 3 ? "АГЕНТ ОТВЕЧАЕТ" : "ПРОВЕРЯЕМ РАБОТУ"}</div>
+                </div>
+              </>
+            )}
+
+            {current.id === "math" && (
+              <>
+                <div className="scene">
+                  <div className="scene-label"><span>01</span> МАТЕМАТИЧЕСКАЯ ЗАДАЧА</div>
+                  <div className="math-board">
+                    <small>РЕШИМ ПРИМЕР</small>
+                    <div className="fraction-equation">
+                      <span><b>1</b><i /><b>2</b></span>
+                      <strong>+</strong>
+                      <span><b>9</b><i /><b>4</b></span>
+                    </div>
+                    <div className="math-glow">∑</div>
+                    <p>{step >= 1 ? "Приводим к общему знаменателю" : "Изучаем исходные дроби"}</p>
+                  </div>
+                  <div className="scene-status"><span className="status-dot" /> РАБОТАЕМ С ДРОБЯМИ</div>
+                </div>
+
+                <div className="scene">
+                  <div className="scene-label"><span>02</span> ПОШАГОВОЕ РЕШЕНИЕ</div>
+                  <div className="math-steps">
+                    <div className={step >= 1 ? "math-step-done" : ""}>
+                      <span>01</span><strong>1/2 + 9/4</strong><small>Исходное выражение</small>
+                    </div>
+                    <div className={step >= 2 ? "math-step-done" : ""}>
+                      <span>02</span><strong>2/4 + 9/4</strong><small>Общий знаменатель — 4</small>
+                    </div>
+                    <div className={step >= 3 ? "math-step-done" : ""}>
+                      <span>03</span><strong>11/4 = 2,75</strong><small>Складываем числители</small>
+                    </div>
+                    <div className="math-progress"><i style={{ width: `${step * 33.33}%` }} /></div>
+                  </div>
+                  <div className="scene-status"><span className="status-dot" /> ВЫЧИСЛЯЕМ ПО ШАГАМ</div>
+                </div>
+
+                <div className="scene">
+                  <div className="scene-label"><span>03</span> ПРИМЕНЕНИЕ</div>
+                  <div className="accounting">
+                    <div className="accounting-head">БУХГАЛТЕРСКИЙ РАСЧЁТ</div>
+                    <div className="accounting-row"><span>Сумма покупки</span><strong>1 000 ₽</strong></div>
+                    <div className="accounting-row"><span>Доля</span><strong>2,75%</strong></div>
+                    <div className="accounting-total">
+                      <small>РАСЧЁТНАЯ СУММА</small>
+                      <strong>{step >= 3 ? "27,50 ₽" : "— — —"}</strong>
+                    </div>
+                    <div className="accounting-check">{step >= 3 ? "✓ РАСЧЁТ ВЫПОЛНЕН" : "ОЖИДАНИЕ РЕШЕНИЯ"}</div>
+                  </div>
+                  <div className="scene-status"><span className="status-dot" /> МАТЕМАТИКА В ЖИЗНИ</div>
+                </div>
+              </>
+            )}
+
+            {current.id === "physics" && (
+              <>
+                <div className="scene">
+                  <div className="scene-label"><span>01</span> ФИЗИЧЕСКИЙ ЭКСПЕРИМЕНТ</div>
+                  <div className="physics-lab">
+                    <div className="pendulum">
+                      <div className="pendulum-string" />
+                      <div className="pendulum-ball" />
+                    </div>
+                    <div className="lab-floor" />
+                    <small>МОДЕЛЬ МАЯТНИКА</small>
+                  </div>
+                  <div className="scene-status"><span className="status-dot" /> НАБЛЮДАЕМ ДВИЖЕНИЕ</div>
+                </div>
+
+                <div className="scene">
+                  <div className="scene-label"><span>02</span> ФОРМУЛА И ПАРАМЕТРЫ</div>
+                  <div className="physics-formula">
+                    <small>ПЕРИОД МАЯТНИКА</small>
+                    <strong>T = 2π√(L / g)</strong>
+                    <div className="physics-param"><span>Длина нити</span><b>1,0 м</b></div>
+                    <div className="physics-param"><span>Ускорение g</span><b>9,81 м/с²</b></div>
+                    <div className="physics-result">
+                      <small>РАСЧЁТНЫЙ ПЕРИОД</small>
+                      <strong>{step >= 2 ? "2,01 с" : "ОЖИДАЕМ"}</strong>
+                    </div>
+                  </div>
+                  <div className="scene-status"><span className="status-dot" /> ИССЛЕДУЕМ ЗАКОНЫ</div>
+                </div>
+
+                <div className="scene">
+                  <div className="scene-label"><span>03</span> РЕЗУЛЬТАТ</div>
+                  <div className="physics-graph">
+                    <div className="graph-title">КОЛЕБАНИЯ ВО ВРЕМЕНИ</div>
+                    <svg viewBox="0 0 300 180" role="img" aria-label="График колебаний маятника">
+                      <path d="M10 90 H290 M10 15 V165" stroke="#6885a8" strokeWidth="1" fill="none" />
+                      <path
+                        d="M10 90 C35 5 60 5 85 90 S135 175 160 90 S210 5 235 90 S270 150 290 90"
+                        stroke="#69eaff"
+                        strokeWidth="3"
+                        fill="none"
+                        strokeDasharray={step >= 3 ? "0" : "500"}
+                        strokeDashoffset={step >= 3 ? "0" : "500"}
+                      />
+                    </svg>
+                    <div className="physics-conclusion">
+                      {step >= 3 ? "✓ Закон колебаний показан на модели" : "Запускаем расчёт и строим график..."}
+                    </div>
+                  </div>
+                  <div className="scene-status"><span className="status-dot" /> {step >= 3 ? "ЭКСПЕРИМЕНТ ЗАВЕРШЁН" : "АНАЛИЗИРУЕМ ДАННЫЕ"}</div>
+                </div>
+              </>
+            )}
+
           </div>
 
           <div className="world-progress">
@@ -387,9 +482,9 @@ export default function Home() {
             </div>
             <div className="world-footer">
               <span>ИДЕЯ</span>
-              <span>КОД</span>
+              <span>ПРОЦЕСС</span>
               <span>СОЗДАНИЕ</span>
-              <span>ГОТОВЫЙ ПРОЕКТ</span>
+              <span>ГОТОВЫЙ РЕЗУЛЬТАТ</span>
             </div>
           </div>
 
@@ -397,9 +492,7 @@ export default function Home() {
             <button onClick={() => setPaused((value) => !value)}>
               {paused ? "▶ Продолжить" : "Ⅱ Пауза"}
             </button>
-            <button onClick={() => setElapsed(0)}>
-              ↻ С начала
-            </button>
+            <button onClick={() => setElapsed(0)}>↻ С начала</button>
           </div>
         </div>
 
@@ -426,7 +519,7 @@ export default function Home() {
               href={slide.href}
               key={slide.id}
               className={`direction-card card-${slide.id}`}
-              onMouseEnter={() => setActiveSlide(index)}
+              onMouseEnter={() => selectSlide(index)}
             >
               <div className="card-art">
                 <span>{slide.number}</span>
@@ -439,10 +532,7 @@ export default function Home() {
                 <i />
               </div>
               <div className="card-info">
-                <div>
-                  <h3>{slide.title}</h3>
-                  <p>{slide.tutor}</p>
-                </div>
+                <div><h3>{slide.title}</h3><p>{slide.tutor}</p></div>
                 <span>↗</span>
               </div>
             </Link>
@@ -454,9 +544,7 @@ export default function Home() {
         <div>
           <p className="eyebrow">IQACADEMY · ТВОЁ БУДУЩЕЕ НАЧИНАЕТСЯ ЗДЕСЬ</p>
           <h2>Знания превращаются в возможности.</h2>
-          <p>
-            Осваивай навыки, создавай проекты и открывай новые возможности.
-          </p>
+          <p>Осваивай навыки, создавай проекты и открывай новые возможности.</p>
         </div>
         <Link href={user ? "/dashboard" : "/register"}>
           {user ? "Продолжить обучение" : "Начать бесплатно"} ↗
@@ -482,7 +570,6 @@ export default function Home() {
             #050714;
           font-family: Inter, Arial, sans-serif;
         }
-
         .ambient {
           position: absolute;
           width: 420px;
@@ -495,150 +582,81 @@ export default function Home() {
         }
         .ambient-one { background: #00cfff; top: 350px; left: -200px; }
         .ambient-two { background: #874cff; top: 800px; right: -200px; animation-delay: -5s; }
-
         .iq-nav {
-          position: relative;
-          z-index: 20;
-          display: flex;
-          align-items: center;
-          justify-content: space-between;
-          gap: 20px;
-          max-width: 1600px;
-          margin: auto;
-          padding: 22px 5vw;
-          border-bottom: 1px solid #ffffff16;
+          position: relative; z-index: 20; display: flex; align-items: center;
+          justify-content: space-between; gap: 20px; max-width: 1600px;
+          margin: auto; padding: 22px 5vw; border-bottom: 1px solid #ffffff16;
         }
         .iq-logo {
-          color: #fff;
-          font-size: 26px;
-          font-weight: 900;
-          letter-spacing: -1.5px;
-          text-decoration: none;
-          white-space: nowrap;
+          color: #fff; font-size: 26px; font-weight: 900; letter-spacing: -1.5px;
+          text-decoration: none; white-space: nowrap;
         }
         .iq-logo span { color: var(--cyan); text-shadow: 0 0 25px #4deaff; }
         .iq-logo small {
-          display: block;
-          margin-top: 3px;
-          color: #71859f;
-          font-size: 8px;
-          letter-spacing: 3px;
+          display: block; margin-top: 3px; color: #71859f;
+          font-size: 8px; letter-spacing: 3px;
         }
-        .nav-links, .nav-actions {
-          display: flex;
-          align-items: center;
-          gap: 25px;
-        }
+        .nav-links, .nav-actions { display: flex; align-items: center; gap: 25px; }
         .nav-links a, .nav-login {
-          color: #b3c2d9;
-          font-size: 13px;
-          text-decoration: none;
-          transition: .2s;
+          color: #b3c2d9; font-size: 13px; text-decoration: none; transition: .2s;
         }
         .nav-links a:hover, .nav-login:hover { color: var(--cyan); }
         .nav-button {
-          padding: 12px 19px;
-          border: 1px solid #66efff80;
-          border-radius: 12px;
-          color: #eafcff;
-          background: linear-gradient(120deg, #087ba477, #7148a877);
-          box-shadow: 0 0 25px #26bfff20;
-          font-size: 12px;
-          font-weight: 800;
-          text-decoration: none;
+          padding: 12px 19px; border: 1px solid #66efff80; border-radius: 12px;
+          color: #eafcff; background: linear-gradient(120deg, #087ba477, #7148a877);
+          box-shadow: 0 0 25px #26bfff20; font-size: 12px;
+          font-weight: 800; text-decoration: none;
         }
-
         .hero {
-          position: relative;
-          display: grid;
+          position: relative; display: grid;
           grid-template-columns: minmax(290px, .75fr) minmax(0, 1.5fr);
-          align-items: center;
-          gap: 35px;
-          max-width: 1650px;
-          min-height: 760px;
-          margin: auto;
-          padding: 65px 4vw 100px;
+          align-items: center; gap: 35px; max-width: 1650px;
+          min-height: 760px; margin: auto; padding: 65px 4vw 100px;
         }
         .hero-grid {
-          position: absolute;
-          inset: 0;
-          pointer-events: none;
-          opacity: .24;
-          background-image:
-            linear-gradient(#68cfff12 1px, transparent 1px),
+          position: absolute; inset: 0; pointer-events: none; opacity: .24;
+          background-image: linear-gradient(#68cfff12 1px, transparent 1px),
             linear-gradient(90deg, #68cfff12 1px, transparent 1px);
           background-size: 48px 48px;
           mask-image: linear-gradient(to bottom, black, transparent 90%);
         }
         .hero-copy { position: relative; z-index: 2; }
         .overline, .eyebrow {
-          color: var(--cyan);
-          font-size: 10px;
-          font-weight: 900;
-          letter-spacing: 2px;
+          color: var(--cyan); font-size: 10px; font-weight: 900; letter-spacing: 2px;
         }
         .overline { display: flex; align-items: center; gap: 10px; margin-bottom: 35px; }
         .live-dot, .status-dot {
-          display: inline-block;
-          width: 7px;
-          height: 7px;
-          border-radius: 50%;
-          background: #61f5c2;
-          box-shadow: 0 0 15px #61f5c2;
+          display: inline-block; width: 7px; height: 7px; border-radius: 50%;
+          background: #61f5c2; box-shadow: 0 0 15px #61f5c2;
           animation: pulse 1.8s infinite;
         }
         .slide-number {
-          margin-bottom: 17px;
-          color: #7588a5;
-          font-family: monospace;
-          font-size: 11px;
-          letter-spacing: 2px;
+          margin-bottom: 17px; color: #7588a5; font-family: monospace;
+          font-size: 11px; letter-spacing: 2px;
         }
         .copy-animation { animation: copyIn .7s ease both; }
         h1 {
-          margin: 15px 0 20px;
-          color: #fff;
-          font-size: clamp(40px, 4vw, 65px);
-          font-weight: 900;
-          letter-spacing: -3px;
-          line-height: 1.04;
+          margin: 15px 0 20px; color: #fff; font-size: clamp(40px, 4vw, 65px);
+          font-weight: 900; letter-spacing: -3px; line-height: 1.04;
         }
         h1 span {
-          display: block;
-          margin-top: 16px;
-          color: #9eacc9;
-          font-size: clamp(18px, 1.8vw, 25px);
-          font-weight: 500;
-          letter-spacing: -.5px;
-          line-height: 1.35;
+          display: block; margin-top: 16px; color: #9eacc9;
+          font-size: clamp(18px, 1.8vw, 25px); font-weight: 500;
+          letter-spacing: -.5px; line-height: 1.35;
         }
-        .description {
-          max-width: 510px;
-          color: #a0b0c9;
-          font-size: 14px;
-          line-height: 1.85;
-        }
+        .description { max-width: 510px; color: #a0b0c9; font-size: 14px; line-height: 1.85; }
         .meta { display: flex; flex-wrap: wrap; gap: 28px; margin-top: 28px; }
         .meta div { display: grid; gap: 7px; }
         .meta small { color: #7588a5; font-size: 9px; letter-spacing: 1px; }
         .meta strong { color: #e5f4ff; font-size: 12px; }
         .hero-buttons { display: flex; flex-wrap: wrap; gap: 12px; margin-top: 30px; }
         .primary-button, .secondary-button {
-          display: inline-flex;
-          align-items: center;
-          justify-content: center;
-          gap: 15px;
-          min-height: 49px;
-          padding: 0 18px;
-          border-radius: 11px;
-          font-size: 11px;
-          font-weight: 900;
-          text-decoration: none;
-          transition: .25s;
+          display: inline-flex; align-items: center; justify-content: center;
+          gap: 15px; min-height: 49px; padding: 0 18px; border-radius: 11px;
+          font-size: 11px; font-weight: 900; text-decoration: none; transition: .25s;
         }
         .primary-button {
-          color: #04111c;
-          background: linear-gradient(110deg, #7df5ff, #a4a1ff);
+          color: #04111c; background: linear-gradient(110deg, #7df5ff, #a4a1ff);
           box-shadow: 0 8px 35px #46beff38;
         }
         .primary-button:hover { transform: translateY(-3px); box-shadow: 0 0 35px #61e9ff70; }
@@ -646,333 +664,375 @@ export default function Home() {
         .secondary-button:hover { border-color: var(--cyan); color: var(--cyan); }
         .slide-controls { display: flex; gap: 8px; margin-top: 35px; }
         .slide-controls button {
-          padding: 9px 12px;
-          border: 1px solid #ffffff20;
-          border-radius: 8px;
-          color: #879ab5;
-          background: #111a2c;
-          cursor: pointer;
-          font-size: 10px;
+          padding: 9px 12px; border: 1px solid #ffffff20; border-radius: 8px;
+          color: #879ab5; background: #111a2c; cursor: pointer; font-size: 10px;
         }
         .slide-controls button.selected {
-          border-color: var(--cyan);
-          color: var(--cyan);
-          box-shadow: 0 0 15px #61e9ff28;
+          border-color: var(--cyan); color: var(--cyan); box-shadow: 0 0 15px #61e9ff28;
         }
-
         .world {
-          position: relative;
-          z-index: 2;
-          min-width: 0;
-          padding: 17px;
-          border: 1px solid #75dfff4a;
-          border-radius: 23px;
-          background:
-            radial-gradient(ellipse at 50% 0%, #2d4d8c66, transparent 55%),
+          position: relative; z-index: 2; min-width: 0; padding: 17px;
+          border: 1px solid #75dfff4a; border-radius: 23px;
+          background: radial-gradient(ellipse at 50% 0%, #2d4d8c66, transparent 55%),
             linear-gradient(145deg, #0d1930f2, #080d1cf5);
           box-shadow: 0 30px 100px #0009, 0 0 65px #28c9ff1a, inset 0 0 45px #4ccaff0a;
-          backdrop-filter: blur(20px);
-          animation: worldFloat 7s ease-in-out infinite;
+          backdrop-filter: blur(20px); animation: worldFloat 7s ease-in-out infinite;
         }
+        .world-ai-agents { border-color: #b18aff70; background: radial-gradient(ellipse at 50% 0%, #633da955, transparent 55%), linear-gradient(145deg, #17132f, #080d1c); }
+        .world-math { border-color: #b18aff70; background: radial-gradient(ellipse at 50% 0%, #7953c455, transparent 55%), linear-gradient(145deg, #17132f, #080d1c); }
+        .world-physics { border-color: #55dfff70; background: radial-gradient(ellipse at 50% 0%, #197b8d55, transparent 55%), linear-gradient(145deg, #0d2535, #080d1c); }
         .world-heading, .world-footer, .world-controls {
-          display: flex;
-          align-items: center;
-          justify-content: space-between;
-          gap: 10px;
+          display: flex; align-items: center; justify-content: space-between; gap: 10px;
         }
         .world-heading {
-          padding: 3px 4px 15px;
-          color: #9ab0d0;
-          font-family: monospace;
-          font-size: 9px;
-          letter-spacing: 1px;
+          padding: 3px 4px 15px; color: #9ab0d0; font-family: monospace;
+          font-size: 9px; letter-spacing: 1px;
         }
         .world-heading > div { display: flex; align-items: center; gap: 9px; }
         .world-time { color: var(--cyan); }
         .world-title {
-          display: flex;
-          justify-content: space-between;
-          align-items: center;
-          gap: 12px;
-          padding: 13px 15px;
-          border: 1px solid #ffffff12;
-          border-radius: 10px;
-          background: #ffffff06;
+          display: flex; justify-content: space-between; align-items: center; gap: 12px;
+          padding: 13px 15px; border: 1px solid #ffffff12;
+          border-radius: 10px; background: #ffffff06;
         }
         .world-title span { color: #8ba1bf; font-size: 9px; letter-spacing: 1.4px; }
         .world-title strong { color: var(--cyan); font-size: 10px; letter-spacing: 1px; }
-
         .three-scenes {
-          display: grid;
-          grid-template-columns: .92fr 1.12fr 1.12fr;
-          gap: 10px;
-          margin-top: 13px;
+          display: grid; grid-template-columns: .92fr 1.12fr 1.12fr;
+          gap: 10px; margin-top: 13px;
         }
         .scene {
-          position: relative;
-          display: flex;
-          flex-direction: column;
-          min-width: 0;
-          min-height: 330px;
-          overflow: hidden;
-          padding: 11px;
-          border: 1px solid #83caff2b;
-          border-radius: 13px;
+          position: relative; display: flex; flex-direction: column; min-width: 0;
+          min-height: 330px; overflow: hidden; padding: 11px;
+          border: 1px solid #83caff2b; border-radius: 13px;
           background: linear-gradient(160deg, #122441dd, #080f20f5);
           box-shadow: inset 0 0 35px #43bfff0a;
+          animation: revealSite .5s ease both;
         }
         .scene-label {
-          display: flex;
-          align-items: center;
-          gap: 8px;
-          color: #a6b9d4;
-          font-size: 9px;
-          font-weight: 900;
-          letter-spacing: 1px;
+          display: flex; align-items: center; gap: 8px; color: #a6b9d4;
+          font-size: 9px; font-weight: 900; letter-spacing: 1px;
         }
         .scene-label span { color: var(--cyan); font-family: monospace; }
-        .keyboard { display: grid; grid-template-columns: repeat(5, 1fr); gap: 5px; margin-top: auto; margin-bottom: auto; }
+        .scene-status {
+          display: flex; align-items: center; gap: 7px; margin-top: auto;
+          padding-top: 12px; color: #829ab9; font-size: 8px; letter-spacing: .5px;
+        }
+        .status-dot { width: 5px; height: 5px; }
+        .keyboard { display: grid; grid-template-columns: repeat(5, 1fr); gap: 5px; margin: auto 0; }
         .key {
-          display: grid;
-          min-height: 29px;
-          place-items: center;
-          border: 1px solid #86caff24;
-          border-radius: 5px;
-          color: #8299b9;
+          display: grid; min-height: 29px; place-items: center;
+          border: 1px solid #86caff24; border-radius: 5px; color: #8299b9;
           background: linear-gradient(145deg, #263a59, #101c32);
-          font-family: monospace;
-          font-size: 10px;
-          box-shadow: 0 3px 0 #050a15;
+          font-family: monospace; font-size: 10px; box-shadow: 0 3px 0 #050a15;
           transition: .12s;
         }
         .key-active {
-          color: #06121d;
-          border-color: #9ffaff;
+          color: #06121d; border-color: #9ffaff;
           background: linear-gradient(145deg, #b8ffff, #4bcfff);
           box-shadow: 0 0 17px #48dfff, 0 0 30px #48dfff66;
           transform: translateY(2px);
         }
         .hologram-hand {
-          position: absolute;
-          top: 38%;
-          left: 50%;
-          color: #91eaff;
-          font-size: 42px;
-          opacity: .22;
-          text-shadow: 0 0 30px #57dfff;
-          animation: handMove 2.4s ease-in-out infinite;
-          pointer-events: none;
+          position: absolute; top: 38%; left: 50%; color: #91eaff;
+          font-size: 42px; opacity: .22; text-shadow: 0 0 30px #57dfff;
+          animation: handMove 2.4s ease-in-out infinite; pointer-events: none;
         }
-        .scene-status {
-          display: flex;
-          align-items: center;
-          gap: 7px;
-          margin-top: auto;
-          padding-top: 12px;
-          color: #829ab9;
-          font-size: 8px;
-          letter-spacing: .5px;
-        }
-        .status-dot { width: 5px; height: 5px; }
-
         .code-window, .browser {
-          flex: 1;
-          min-height: 0;
-          margin-top: 13px;
-          overflow: hidden;
-          border: 1px solid #6b9dcf38;
-          border-radius: 8px;
-          background: #060b16;
+          flex: 1; min-height: 0; margin-top: 13px; overflow: hidden;
+          border: 1px solid #6b9dcf38; border-radius: 8px; background: #060b16;
         }
         .window-bar, .browser-bar {
-          display: flex;
-          align-items: center;
-          justify-content: space-between;
-          gap: 6px;
-          padding: 9px 8px;
-          border-bottom: 1px solid #ffffff12;
-          color: #7e94b4;
-          font-size: 8px;
+          display: flex; align-items: center; justify-content: space-between;
+          gap: 6px; padding: 9px 8px; border-bottom: 1px solid #ffffff12;
+          color: #7e94b4; font-size: 8px;
         }
         .window-bar > span:last-child { color: #65f3c1; }
         .window-dots { display: flex; gap: 4px; }
-        .window-dots i {
-          width: 6px;
-          height: 6px;
-          border-radius: 50%;
-          background: #ff6d8b;
-        }
+        .window-dots i { width: 6px; height: 6px; border-radius: 50%; background: #ff6d8b; }
         .window-dots i:nth-child(2) { background: #ffc96a; }
         .window-dots i:nth-child(3) { background: #58e6b5; }
         pre {
-          margin: 0;
-          padding: 12px 9px;
-          color: #a4f0e2;
-          font-size: clamp(7px, .72vw, 10px);
-          line-height: 1.85;
-          white-space: pre-wrap;
-          overflow-wrap: anywhere;
+          margin: 0; padding: 12px 9px; color: #a4f0e2;
+          font-size: clamp(7px, .72vw, 10px); line-height: 1.85;
+          white-space: pre-wrap; overflow-wrap: anywhere;
         }
         .cursor { color: #fff; animation: blink .8s infinite; }
-
         .browser { display: flex; flex-direction: column; }
         .site-preview {
-          flex: 1;
-          min-height: 0;
-          padding: 10px;
+          flex: 1; min-height: 0; padding: 10px;
           background: linear-gradient(145deg, #10234a, #11152d);
         }
         .preview-nav {
-          display: flex;
-          align-items: center;
-          justify-content: space-between;
-          gap: 5px;
-          color: #e8f6ff;
-          font-size: 8px;
+          display: flex; align-items: center; justify-content: space-between;
+          gap: 5px; color: #e8f6ff; font-size: 8px;
         }
         .preview-nav b { font-size: 10px; }
         .preview-nav b span { color: var(--cyan); }
         .preview-nav small { color: #91a7c7; font-size: 6px; }
         .preview-hero {
-          position: relative;
-          min-height: 145px;
-          margin-top: 14px;
-          padding: 13px 9px;
-          overflow: hidden;
-          border: 1px solid #8bdfff26;
-          border-radius: 8px;
+          position: relative; min-height: 145px; margin-top: 14px; padding: 13px 9px;
+          overflow: hidden; border: 1px solid #8bdfff26; border-radius: 8px;
           background: radial-gradient(circle at 80% 30%, #5d42b577, transparent 45%), #101b38;
           animation: revealSite .9s ease both;
         }
         .preview-hero > span { display: block; color: var(--cyan); font-size: 6px; letter-spacing: 1px; }
         .preview-hero > strong {
-          display: block;
-          margin-top: 9px;
-          color: white;
-          font-size: clamp(15px, 1.5vw, 24px);
-          line-height: 1.05;
+          display: block; margin-top: 9px; color: white;
+          font-size: clamp(15px, 1.5vw, 24px); line-height: 1.05;
         }
         .preview-glow {
-          position: absolute;
-          top: 22px;
-          right: 12px;
-          color: #a98aff;
-          font-size: 45px;
-          text-shadow: 0 0 25px #a98aff;
-          animation: pulse 2s infinite;
+          position: absolute; top: 22px; right: 12px; color: #a98aff;
+          font-size: 45px; text-shadow: 0 0 25px #a98aff; animation: pulse 2s infinite;
         }
         .preview-button {
-          display: inline-block;
-          margin-top: 12px;
-          padding: 7px 9px;
-          border-radius: 5px;
-          color: #061321;
+          display: inline-block; margin-top: 12px; padding: 7px 9px;
+          border-radius: 5px; color: #061321;
           background: linear-gradient(100deg, #7df5ff, #b39aff);
-          font-size: 7px;
-          font-weight: 900;
+          font-size: 7px; font-weight: 900;
         }
         .preview-cards { display: flex; gap: 6px; margin-top: 8px; }
         .preview-cards i {
-          display: grid;
-          flex: 1;
-          height: 33px;
-          place-items: center;
-          border: 1px solid #80dfff30;
-          border-radius: 5px;
-          color: var(--cyan);
-          background: #ffffff09;
-          font-size: 14px;
+          display: grid; flex: 1; height: 33px; place-items: center;
+          border: 1px solid #80dfff30; border-radius: 5px; color: var(--cyan);
+          background: #ffffff09; font-size: 14px;
         }
         .building {
-          display: flex;
-          height: 100%;
-          flex-direction: column;
-          align-items: center;
-          justify-content: center;
-          gap: 12px;
-          color: #a9bad5;
-          font-size: 8px;
+          display: flex; height: 100%; flex-direction: column; align-items: center;
+          justify-content: center; gap: 12px; color: #a9bad5; font-size: 8px;
         }
         .building-icon { color: var(--cyan); font-size: 30px; animation: pulse 1.5s infinite; }
-        .build-line { width: 80%; height: 5px; border-radius: 10px; background: linear-gradient(90deg, #61e9ff, #a78bfa); animation: build 2s infinite alternate; }
+        .build-line {
+          width: 80%; height: 5px; border-radius: 10px;
+          background: linear-gradient(90deg, #61e9ff, #a78bfa);
+          animation: build 2s infinite alternate;
+        }
         .build-line.short { width: 50%; animation-delay: .4s; }
         .build-boxes { display: flex; gap: 7px; width: 80%; }
-        .build-boxes i { flex: 1; height: 30px; border: 1px solid #67e9ff77; border-radius: 5px; animation: pulse 1.5s infinite; }
+        .build-boxes i {
+          flex: 1; height: 30px; border: 1px solid #67e9ff77;
+          border-radius: 5px; animation: pulse 1.5s infinite;
+        }
         .build-boxes i:nth-child(2) { animation-delay: .3s; }
         .build-boxes i:nth-child(3) { animation-delay: .6s; }
         .browser-ready { box-shadow: 0 0 22px #4edfff20; }
 
+        /* AI AGENT */
+        .ai-orb {
+          display: grid; width: 82px; height: 82px; margin: 22px auto 15px;
+          place-items: center; border: 1px solid #a88aff; border-radius: 50%;
+          color: #e2d4ff; background: radial-gradient(circle, #a477ff88, #34215c 65%, transparent);
+          box-shadow: 0 0 35px #a477ff88, inset 0 0 25px #c5a5ff55;
+          font-size: 40px; animation: pulse 2s infinite;
+        }
+        .ai-prompt, .agent-config, .agent-chat {
+          margin-top: 15px; padding: 12px; border: 1px solid #a88aff35;
+          border-radius: 10px; background: #17152d;
+        }
+        .ai-prompt small { color: #bda2ff; font-size: 8px; letter-spacing: 1px; }
+        .ai-prompt strong { display: block; margin: 8px 0; color: white; font-size: 15px; }
+        .ai-prompt p { color: #aeb8d0; font-size: 9px; line-height: 1.7; }
+        .ai-prompt > span { display: block; margin-top: 12px; color: #71f2c5; font-size: 8px; }
+        .agent-config-title { margin-bottom: 12px; color: #bda2ff; font-size: 8px; letter-spacing: 1px; }
+        .agent-option {
+          display: grid; grid-template-columns: .7fr 1.5fr 15px; gap: 5px;
+          align-items: center; margin: 7px 0; padding: 9px 6px;
+          border: 1px solid #ffffff12; border-radius: 6px;
+          color: #8092af; background: #ffffff05; font-size: 8px;
+        }
+        .agent-option strong { color: #c8d4e8; font-size: 8px; }
+        .agent-option i { color: #7186a4; font-style: normal; }
+        .agent-enabled { border-color: #9c83ff55; background: #9c83ff12; }
+        .agent-enabled i { color: #75f2c5; }
+        .agent-flow {
+          display: flex; justify-content: space-around; align-items: center;
+          margin-top: 18px; color: #bca3ff; font-size: 8px;
+        }
+        .agent-chat { display: flex; flex-direction: column; gap: 12px; min-height: 245px; }
+        .agent-chat-head {
+          display: flex; align-items: center; gap: 9px;
+          padding-bottom: 10px; border-bottom: 1px solid #ffffff15;
+        }
+        .agent-avatar {
+          display: grid; width: 30px; height: 30px; place-items: center;
+          border-radius: 50%; color: white; background: #7454bd;
+          box-shadow: 0 0 15px #a77cff;
+        }
+        .agent-chat-head strong, .agent-chat-head small { display: block; }
+        .agent-chat-head strong { color: white; font-size: 10px; }
+        .agent-chat-head small { margin-top: 4px; color: #72edc1; font-size: 7px; }
+        .chat-message {
+          max-width: 90%; padding: 9px; border-radius: 9px;
+          color: #dce8f8; font-size: 9px; line-height: 1.5;
+          animation: revealSite .4s ease both;
+        }
+        .user-message { align-self: flex-end; background: #34466b; }
+        .bot-message { align-self: flex-start; border: 1px solid #9a7aff40; background: #292044; }
+        .chat-tool { color: #70f1c0; font-size: 8px; }
+        .agent-thinking { color: #a99acb; font-size: 8px; }
+        .agent-thinking span { margin-left: 8px; animation: pulse 1s infinite; }
+
+        /* MATHEMATICS */
+        .math-board {
+          position: relative; display: flex; flex: 1; flex-direction: column;
+          align-items: center; justify-content: center; gap: 22px;
+          margin-top: 12px; overflow: hidden; border: 1px solid #a98aff33;
+          border-radius: 12px;
+          background: radial-gradient(circle at center, #5b3e9b55, #15152f 70%);
+        }
+        .math-board > small { color: #c2aaff; font-size: 8px; letter-spacing: 2px; }
+        .fraction-equation { display: flex; align-items: center; gap: 12px; color: white; font-size: 25px; }
+        .fraction-equation > span { display: flex; flex-direction: column; align-items: center; gap: 5px; }
+        .fraction-equation b { font-size: 24px; }
+        .fraction-equation i { width: 32px; height: 2px; background: #c4aaff; box-shadow: 0 0 12px #a98aff; }
+        .fraction-equation > strong { color: #bda2ff; font-size: 28px; }
+        .math-glow { color: #bda2ff; font-size: 40px; text-shadow: 0 0 25px #9b78ff; animation: cardFloat 3s infinite; }
+        .math-board p { color: #aeb8d0; font-size: 9px; }
+        .math-steps { display: flex; flex: 1; flex-direction: column; justify-content: center; gap: 15px; margin-top: 14px; }
+        .math-steps > div:not(.math-progress) {
+          display: grid; grid-template-columns: 25px 1fr; gap: 3px 8px;
+          padding: 10px; border: 1px solid #ffffff14; border-radius: 8px;
+          background: #ffffff05;
+        }
+        .math-steps span { grid-row: span 2; color: #8d78c9; font-size: 9px; }
+        .math-steps strong { color: #9daac5; font-size: 13px; }
+        .math-steps small { color: #7186a4; font-size: 8px; }
+        .math-steps .math-step-done { border-color: #a98aff66; background: #8c69dc18; }
+        .math-steps .math-step-done strong { color: #e5d8ff; }
+        .math-progress { height: 5px; overflow: hidden; border-radius: 5px; background: #ffffff15; }
+        .math-progress i {
+          display: block; height: 100%; background: linear-gradient(90deg, #a98aff, #65eaff);
+          transition: width .5s;
+        }
+        .accounting {
+          display: flex; flex: 1; flex-direction: column; justify-content: center;
+          gap: 17px; margin-top: 14px; padding: 13px;
+          border: 1px solid #6be8c344; border-radius: 10px;
+          background: linear-gradient(145deg, #102d34, #101c2c);
+        }
+        .accounting-head { color: #bda2ff; font-size: 8px; letter-spacing: 1px; }
+        .accounting-row { display: flex; justify-content: space-between; gap: 6px; color: #9fb8c8; font-size: 8px; }
+        .accounting-row strong { color: white; }
+        .accounting-total {
+          display: grid; gap: 8px; padding: 14px 8px; border-radius: 8px;
+          text-align: center; background: #5de5bd12;
+        }
+        .accounting-total small { color: #77eac9; font-size: 8px; }
+        .accounting-total strong {
+          color: #8fffe0; font-size: 25px; text-shadow: 0 0 15px #5de5bd88;
+        }
+        .accounting-check { color: #77eac9; text-align: center; font-size: 8px; }
+
+        /* PHYSICS */
+        .physics-lab {
+          position: relative; display: flex; flex: 1; align-items: center;
+          justify-content: center; margin-top: 12px; overflow: hidden;
+          border: 1px solid #55dff044; border-radius: 10px;
+          background: radial-gradient(circle at 50% 35%, #17617a66, #0b1c31 70%);
+        }
+        .physics-lab > small {
+          position: absolute; bottom: 17px; color: #8fdcf0;
+          font-size: 8px; letter-spacing: 1px;
+        }
+        .pendulum {
+          position: absolute; top: 25px; left: 50%; width: 4px; height: 170px;
+          transform-origin: top center; animation: swing 2.4s ease-in-out infinite alternate;
+        }
+        .pendulum-string {
+          width: 2px; height: 130px; margin: auto;
+          background: linear-gradient(#b8f5ff, #55dfff); box-shadow: 0 0 8px #55dfff;
+        }
+        .pendulum-ball {
+          width: 28px; height: 28px; margin-left: -13px;
+          border: 2px solid #b8faff; border-radius: 50%;
+          background: radial-gradient(circle at 30% 25%, white, #31bce8 45%, #14517c);
+          box-shadow: 0 0 22px #45dfff;
+        }
+        .lab-floor {
+          position: absolute; right: 12%; bottom: 50px; left: 12%;
+          height: 1px; background: #67dfff66; box-shadow: 0 0 15px #55dfff;
+        }
+        .physics-formula {
+          display: flex; flex: 1; flex-direction: column; justify-content: center;
+          gap: 17px; margin-top: 12px; padding: 13px;
+          border: 1px solid #55dfff33; border-radius: 10px; background: #0c2434;
+        }
+        .physics-formula > small { color: #75dff5; font-size: 8px; letter-spacing: 1px; }
+        .physics-formula > strong {
+          margin: 10px 0; color: #b9f5ff; text-align: center;
+          font-size: 20px; text-shadow: 0 0 15px #55dfff77;
+        }
+        .physics-param { display: flex; justify-content: space-between; color: #91aabe; font-size: 9px; }
+        .physics-param b { color: white; }
+        .physics-result {
+          display: grid; gap: 7px; padding: 12px; border-radius: 8px;
+          text-align: center; background: #55dfff12;
+        }
+        .physics-result small { color: #70dff3; font-size: 8px; }
+        .physics-result strong { color: #b9faff; font-size: 19px; }
+        .physics-graph { display: flex; flex: 1; flex-direction: column; justify-content: center; gap: 12px; margin-top: 12px; }
+        .graph-title { color: #75dff5; font-size: 8px; letter-spacing: 1px; }
+        .physics-graph svg {
+          width: 100%; border: 1px solid #55dfff22; border-radius: 8px; background: #081522;
+        }
+        .physics-conclusion { color: #92e8f4; font-size: 8px; line-height: 1.6; }
+
         .world-progress { margin-top: 16px; }
         .progress-track { height: 4px; overflow: hidden; border-radius: 5px; background: #ffffff16; }
         .progress-track div {
-          height: 100%;
-          border-radius: 5px;
+          height: 100%; border-radius: 5px;
           background: linear-gradient(90deg, #55eaff, #9b83ff);
-          box-shadow: 0 0 15px #55eaff;
-          transition: width .1s linear;
+          box-shadow: 0 0 15px #55eaff; transition: width .1s linear;
         }
-        .world-footer { margin-top: 8px; color: #7186a4; font-family: monospace; font-size: 7px; letter-spacing: .5px; }
+        .world-footer {
+          margin-top: 8px; color: #7186a4; font-family: monospace;
+          font-size: 7px; letter-spacing: .5px;
+        }
         .world-controls { justify-content: flex-end; margin-top: 12px; }
         .world-controls button {
-          padding: 7px 10px;
-          border: 1px solid #83caff30;
-          border-radius: 7px;
-          color: #a7bdd8;
-          background: #ffffff08;
-          cursor: pointer;
-          font-size: 9px;
+          padding: 7px 10px; border: 1px solid #83caff30; border-radius: 7px;
+          color: #a7bdd8; background: #ffffff08; cursor: pointer; font-size: 9px;
         }
         .world-controls button:hover { color: var(--cyan); border-color: var(--cyan); }
-
         .hero-bottom {
-          position: absolute;
-          right: 4vw;
-          bottom: 25px;
-          left: 4vw;
-          display: flex;
-          gap: 22px;
-          color: #7186a2;
-          font-family: monospace;
-          font-size: 8px;
-          letter-spacing: 1px;
+          position: absolute; right: 4vw; bottom: 25px; left: 4vw;
+          display: flex; gap: 22px; color: #7186a2;
+          font-family: monospace; font-size: 8px; letter-spacing: 1px;
         }
-
         .directions { max-width: 1500px; margin: auto; padding: 85px 5vw 100px; }
-        .section-heading { display: flex; align-items: end; justify-content: space-between; gap: 20px; margin-bottom: 30px; }
-        .section-heading h2 { margin-top: 12px; color: #f1f6ff; font-size: clamp(30px, 4vw, 46px); letter-spacing: -1.5px; }
+        .section-heading {
+          display: flex; align-items: end; justify-content: space-between;
+          gap: 20px; margin-bottom: 30px;
+        }
+        .section-heading h2 {
+          margin-top: 12px; color: #f1f6ff;
+          font-size: clamp(30px, 4vw, 46px); letter-spacing: -1.5px;
+        }
         .section-heading h2 span { color: var(--cyan); }
         .section-heading > a { color: var(--cyan); font-size: 12px; font-weight: 800; text-decoration: none; }
         .direction-grid { display: grid; grid-template-columns: repeat(4, minmax(0, 1fr)); gap: 17px; }
         .direction-card {
-          overflow: hidden;
-          border: 1px solid #81addc28;
-          border-radius: 17px;
-          color: inherit;
-          background: #0d182cbb;
-          text-decoration: none;
-          transition: .35s;
+          overflow: hidden; border: 1px solid #81addc28; border-radius: 17px;
+          color: inherit; background: #0d182cbb; text-decoration: none; transition: .35s;
         }
-        .direction-card:hover { border-color: #61e9ff88; transform: translateY(-7px); box-shadow: 0 15px 40px #14aae622; }
+        .direction-card:hover {
+          border-color: #61e9ff88; transform: translateY(-7px); box-shadow: 0 15px 40px #14aae622;
+        }
         .card-art {
-          position: relative;
-          display: grid;
-          height: 155px;
-          place-items: center;
-          overflow: hidden;
-          background: radial-gradient(circle, #2c70a777, transparent 60%), #0b1429;
+          position: relative; display: grid; height: 155px; place-items: center;
+          overflow: hidden; background: radial-gradient(circle, #2c70a777, transparent 60%), #0b1429;
         }
         .card-art::before, .card-art::after {
-          position: absolute;
-          width: 150px;
-          height: 150px;
-          border: 1px solid #67dfff44;
-          border-radius: 50%;
-          content: "";
-          animation: orbit 15s linear infinite;
+          position: absolute; width: 150px; height: 150px;
+          border: 1px solid #67dfff44; border-radius: 50%;
+          content: ""; animation: orbit 15s linear infinite;
         }
         .card-art::after { width: 110px; height: 110px; border-color: #ad8aff55; animation-direction: reverse; }
         .card-art > span { position: absolute; top: 12px; left: 13px; color: #8da7c6; font-family: monospace; font-size: 10px; }
-        .card-art > strong { z-index: 1; color: var(--cyan); font-size: 55px; text-shadow: 0 0 30px #61e9ff; animation: cardFloat 4s infinite; }
+        .card-art > strong {
+          z-index: 1; color: var(--cyan); font-size: 55px;
+          text-shadow: 0 0 30px #61e9ff; animation: cardFloat 4s infinite;
+        }
         .card-math .card-art { background: radial-gradient(circle, #7953c477, transparent 65%), #10102b; }
         .card-physics .card-art { background: radial-gradient(circle, #197b8d77, transparent 65%), #081b2a; }
         .card-ai-agents .card-art { background: radial-gradient(circle, #633da977, transparent 65%), #10102c; }
@@ -980,54 +1040,54 @@ export default function Home() {
         .card-info h3 { color: #f1f6ff; font-size: 15px; }
         .card-info p { margin-top: 6px; color: #8da1bd; font-size: 10px; }
         .card-info > span { color: var(--cyan); font-size: 21px; }
-
         .final-banner {
-          display: flex;
-          align-items: center;
-          justify-content: space-between;
-          gap: 25px;
-          max-width: 1400px;
-          margin: 0 auto 65px;
-          padding: 38px;
-          border: 1px solid #61e9ff38;
-          border-radius: 22px;
-          background: radial-gradient(circle at 90% 30%, #6958dc33, transparent 40%), linear-gradient(120deg, #0d1b32, #10152b);
+          display: flex; align-items: center; justify-content: space-between;
+          gap: 25px; max-width: 1400px; margin: 0 auto 65px; padding: 38px;
+          border: 1px solid #61e9ff38; border-radius: 22px;
+          background: radial-gradient(circle at 90% 30%, #6958dc33, transparent 40%),
+            linear-gradient(120deg, #0d1b32, #10152b);
         }
         .final-banner h2 { margin: 12px 0; color: white; font-size: clamp(23px, 3vw, 35px); }
         .final-banner p:last-child { color: #9aacc4; font-size: 13px; }
         .final-banner > a {
-          flex-shrink: 0;
-          padding: 15px 20px;
-          border-radius: 10px;
-          color: #071321;
-          background: var(--cyan);
-          font-size: 11px;
-          font-weight: 900;
-          text-decoration: none;
+          flex-shrink: 0; padding: 15px 20px; border-radius: 10px;
+          color: #071321; background: var(--cyan); font-size: 11px;
+          font-weight: 900; text-decoration: none;
         }
         .footer {
-          display: flex;
-          align-items: center;
-          justify-content: space-between;
-          gap: 20px;
-          padding: 28px 5vw;
-          border-top: 1px solid #ffffff16;
-          color: #7e91aa;
-          font-size: 11px;
+          display: flex; align-items: center; justify-content: space-between;
+          gap: 20px; padding: 28px 5vw; border-top: 1px solid #ffffff16;
+          color: #7e91aa; font-size: 11px;
         }
         .footer .iq-logo { font-size: 19px; }
         .footer a:last-child { color: #9db4d0; text-decoration: none; }
 
         @keyframes pulse { 0%,100% { opacity: 1; } 50% { opacity: .35; } }
         @keyframes blink { 50% { opacity: 0; } }
-        @keyframes copyIn { from { opacity: 0; transform: translateY(15px); } to { opacity: 1; transform: translateY(0); } }
+        @keyframes copyIn {
+          from { opacity: 0; transform: translateY(15px); }
+          to { opacity: 1; transform: translateY(0); }
+        }
         @keyframes worldFloat { 0%,100% { transform: translateY(0); } 50% { transform: translateY(-7px); } }
         @keyframes cardFloat { 0%,100% { transform: translateY(0); } 50% { transform: translateY(-8px); } }
-        @keyframes handMove { 0%,100% { transform: translate(-50%,0); } 50% { transform: translate(-35%,10px); } }
+        @keyframes handMove {
+          0%,100% { transform: translate(-50%,0); }
+          50% { transform: translate(-35%,10px); }
+        }
         @keyframes orbit { to { transform: rotate(360deg); } }
-        @keyframes build { from { opacity: .3; transform: scaleX(.55); } to { opacity: 1; transform: scaleX(1); } }
-        @keyframes revealSite { from { opacity: 0; transform: translateY(10px) scale(.96); } to { opacity: 1; transform: translateY(0) scale(1); } }
+        @keyframes build {
+          from { opacity: .3; transform: scaleX(.55); }
+          to { opacity: 1; transform: scaleX(1); }
+        }
+        @keyframes revealSite {
+          from { opacity: 0; transform: translateY(10px) scale(.96); }
+          to { opacity: 1; transform: translateY(0) scale(1); }
+        }
         @keyframes ambientMove { to { transform: translate(80px,50px) scale(1.2); } }
+        @keyframes swing {
+          from { transform: translateX(-50%) rotate(-24deg); }
+          to { transform: translateX(-50%) rotate(24deg); }
+        }
 
         @media (max-width: 1100px) {
           .hero { grid-template-columns: 1fr; gap: 35px; }
@@ -1063,6 +1123,8 @@ export default function Home() {
           .card-info h3 { font-size: 12px; }
           .final-banner { flex-direction: column; align-items: flex-start; margin: 0 5vw 40px; padding: 24px; }
           .footer { flex-wrap: wrap; }
+          .pendulum { height: 145px; }
+          .pendulum-string { height: 110px; }
         }
         @media (max-width: 420px) {
           .direction-grid { grid-template-columns: 1fr; }
