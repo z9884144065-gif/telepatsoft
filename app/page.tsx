@@ -82,6 +82,11 @@ const phases: Record<string, string[]> = {
 };
 const homeTranslations: Record<string, Record<string, string>> = {
   ru: {
+    directions: "Направления",
+    tutors: "Тьюторы",
+    conferences: "Конференции",
+    login: "Войти",
+    cabinet: "Личный кабинет",
     education: "ОБРАЗОВАНИЕ НОВОГО ПОКОЛЕНИЯ",
     direction: "НАПРАВЛЕНИЕ",
     tutor: "ВАШ ИИ-ТЬЮТОР",
@@ -98,7 +103,13 @@ const homeTranslations: Record<string, Record<string, string>> = {
     footer: "Академия знаний и технологий.",
     scroll: "ПРОКРУТИТЕ ВНИЗ",
   },
+
   en: {
+    directions: "Programs",
+    tutors: "Tutors",
+    conferences: "Conferences",
+    login: "Log in",
+    cabinet: "My account",
     education: "EDUCATION FOR A NEW GENERATION",
     direction: "PROGRAM",
     tutor: "YOUR AI TUTOR",
@@ -115,7 +126,13 @@ const homeTranslations: Record<string, Record<string, string>> = {
     footer: "Academy of knowledge and technology.",
     scroll: "SCROLL DOWN",
   },
+
   de: {
+    directions: "Lernbereiche",
+    tutors: "Tutoren",
+    conferences: "Konferenzen",
+    login: "Anmelden",
+    cabinet: "Mein Konto",
     education: "BILDUNG FÜR EINE NEUE GENERATION",
     direction: "LERNBEREICH",
     tutor: "DEIN KI-TUTOR",
@@ -132,7 +149,13 @@ const homeTranslations: Record<string, Record<string, string>> = {
     footer: "Akademie für Wissen und Technologie.",
     scroll: "NACH UNTEN SCROLLEN",
   },
+
   fr: {
+    directions: "Programmes",
+    tutors: "Tuteurs",
+    conferences: "Conférences",
+    login: "Connexion",
+    cabinet: "Mon espace",
     education: "L'ÉDUCATION D'UNE NOUVELLE GÉNÉRATION",
     direction: "PROGRAMME",
     tutor: "VOTRE TUTEUR IA",
@@ -149,7 +172,13 @@ const homeTranslations: Record<string, Record<string, string>> = {
     footer: "Académie du savoir et de la technologie.",
     scroll: "FAITES DÉFILER",
   },
+
   ar: {
+    directions: "المسارات التعليمية",
+    tutors: "المعلمون",
+    conferences: "المؤتمرات",
+    login: "تسجيل الدخول",
+    cabinet: "حسابي",
     education: "تعليم جيل جديد",
     direction: "المسار",
     tutor: "المعلم الذكي الخاص بك",
@@ -166,7 +195,13 @@ const homeTranslations: Record<string, Record<string, string>> = {
     footer: "أكاديمية المعرفة والتكنولوجيا.",
     scroll: "مرر إلى الأسفل",
   },
+
   zh: {
+    directions: "学习方向",
+    tutors: "导师",
+    conferences: "会议",
+    login: "登录",
+    cabinet: "个人中心",
     education: "面向新一代的教育",
     direction: "学习方向",
     tutor: "你的人工智能导师",
